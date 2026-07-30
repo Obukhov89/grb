@@ -1,0 +1,29 @@
+{
+    "object": {
+        "name": "ЖК 'Ромашка', корпус 3",
+        "uuid": "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+    },
+    "organization": {
+        "name": "АО 'ТБанк'",
+        "inn": "7710140679"
+    },
+    "material": {
+        "name": "Бетонная смесь БСТ В25 П4 F200 W8",
+        "volume": "27.5",
+        "unit": "м³"
+    },
+    "dpk": [
+        {
+            "file_name": "dkp_beton_1.pdf",
+            "mime_type": "application/pdf",
+            "content_base64": "JVBERi0xLjQKJcOkw7zD..."
+        },
+        {
+            "file_name": "dkp_beton_2.pdf",
+            "mime_type": "application/pdf",
+            "content_base64": "R0lGODlhAQABAIAAAAAAAP..."
+        }
+    ],
+    "test_type": "CONCRETE",
+    "request_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+}

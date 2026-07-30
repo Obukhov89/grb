@@ -1,25 +1,97 @@
 <?php
+
 /**
  * Модель для работы с материалами
  * Class Material
  */
 class Material extends Model
 {
-	CONST SIEVE_ARR = ['200', '120', '100', '80', '60', '40', '31,5', '22,4', '20', '16', '15', '11,2', '10', '8',
-		'5', '4', '2,5', '2', '1,25', '1', '0,63', '0,5', '0,315', '0,25', '0,16', '0,125', '0,1', '0,071', '0,063',
-		'0,05', 'менее 0,05', '5,6', '45', '63', '90', '12,5', '7,5', '25', '50', '30', '87,5', '70', '55', '126',
-		'180', '2,8', '3', '17,5', 'менее 0,16', 'менее 0,125', '125', '56 мкм', '20 мкм', '10 мкм', '5 мкм',
-		'2 мкм', 'менее 2 мкм', '150', '105', '35', '1000', '850', '700', '600', '500', 'менее 500', 'менее 1 мм',
-		'0,8', '0,4', '0,2', '1.6', 'менее 2,5 мм', 'менее 5 мм', 'менее 10 мм', 'менее 20 мм'];
+    const SIEVE_ARR = [
+        '200',
+        '120',
+        '100',
+        '80',
+        '60',
+        '40',
+        '31,5',
+        '22,4',
+        '20',
+        '16',
+        '15',
+        '11,2',
+        '10',
+        '8',
+        '5',
+        '4',
+        '2,5',
+        '2',
+        '1,25',
+        '1',
+        '0,63',
+        '0,5',
+        '0,315',
+        '0,25',
+        '0,16',
+        '0,125',
+        '0,1',
+        '0,071',
+        '0,063',
+        '0,05',
+        'менее 0,05',
+        '5,6',
+        '45',
+        '63',
+        '90',
+        '12,5',
+        '7,5',
+        '25',
+        '50',
+        '30',
+        '87,5',
+        '70',
+        '55',
+        '126',
+        '180',
+        '2,8',
+        '3',
+        '17,5',
+        'менее 0,16',
+        'менее 0,125',
+        '125',
+        '56 мкм',
+        '20 мкм',
+        '10 мкм',
+        '5 мкм',
+        '2 мкм',
+        'менее 2 мкм',
+        '150',
+        '105',
+        '35',
+        '1000',
+        '850',
+        '700',
+        '600',
+        '500',
+        'менее 500',
+        'менее 1 мм',
+        '0,8',
+        '0,4',
+        '0,2',
+        '1.6',
+        'менее 2,5 мм',
+        'менее 5 мм',
+        'менее 10 мм',
+        'менее 20 мм'
+    ];
 
-	/**
+    /**
      * @return array
      */
     public function getList($isActive = false): array
     {
 
         $str = '';
-        if ( $isActive ) {
+        if ($isActive) {
             $str = "and is_active = 1";
         }
         $result = [];
@@ -149,15 +221,15 @@ class Material extends Model
         return $material->Fetch();
     }
 
-	/**
-	 * @param int $umtrId
-	 */
+    /**
+     * @param int $umtrId
+     */
     public function getMaterialByUmtrId(int $umtrId)
-	{
-		$material = $this->DB->Query("SELECT material_id FROM `ulab_material_to_request` WHERE id = {$umtrId}");
+    {
+        $material = $this->DB->Query("SELECT material_id FROM `ulab_material_to_request` WHERE id = {$umtrId}");
 
-		return $material->Fetch()['material_id'];
-	}
+        return $material->Fetch()['material_id'];
+    }
 
     /**
      * @param $id
@@ -230,10 +302,10 @@ class Material extends Model
         $this->DB->Query("delete from materials_groups_tu where materials_groups_id = {$groupId}");
 
         foreach ($data as $row) {
-            if ( $row['val_1'] == '' ) {
+            if ($row['val_1'] == '') {
                 unset($row['val_1']);
             }
-            if ( $row['val_2'] == '' ) {
+            if ($row['val_2'] == '') {
                 unset($row['val_2']);
             }
             $sqlData = $this->prepearTableData('materials_groups_tu', $row);
@@ -266,7 +338,9 @@ class Material extends Model
      */
     public function deleteGroup($groupId)
     {
-        if ( empty($groupId) ) { return; }
+        if (empty($groupId)) {
+            return;
+        }
 
         $this->DB->Query("delete from materials_groups_tu where materials_groups_id = {$groupId}");
 
@@ -296,27 +370,27 @@ class Material extends Model
         return $result;
     }
 
-	/**
-	 * @deprecated
-	 * @param int $dealId
-	 * @return array
-	 */
-	public function getMaterialsToRequestNew(int $dealId)
-	{
-		$result = [];
-		$materials = $this->DB->Query(
-			"SELECT * 
+    /**
+     * @deprecated
+     * @param int $dealId
+     * @return array
+     */
+    public function getMaterialsToRequestNew(int $dealId)
+    {
+        $result = [];
+        $materials = $this->DB->Query(
+            "SELECT * 
                     FROM `ulab_material_to_request` 
                     WHERE deal_id = {$dealId}"
-		);
+        );
 
-		while ($row = $materials->Fetch()) {
-			unset($row['id']);
-			$result[] = $row;
-		}
+        while ($row = $materials->Fetch()) {
+            unset($row['id']);
+            $result[] = $row;
+        }
 
-		return $result;
-	}
+        return $result;
+    }
 
     public function getLabsForProbe($probeId)
     {
@@ -334,14 +408,15 @@ class Material extends Model
             "
         );
 
-        while($row = $response->Fetch()) {
-            $result []= $row;
+        while ($row = $response->Fetch()) {
+            $result[] = $row;
         }
 
         return $result;
     }
 
-    public function getLabsForProbeWithCheckTz($probeId) {
+    public function getLabsForProbeWithCheckTz($probeId)
+    {
         $result = [];
 
         $response = $this->DB->Query(
@@ -358,13 +433,13 @@ class Material extends Model
             "
         );
 
-        while($row = $response->Fetch()) {
-            $result []= $row;
+        while ($row = $response->Fetch()) {
+            $result[] = $row;
         }
 
         return $result;
     }
-    
+
     /**
      * @param int $dealId
      * @return array
@@ -376,10 +451,10 @@ class Material extends Model
 
         $where = '';
 
-        if ( !empty($materialId) ) {
+        if (!empty($materialId)) {
             $where .= "umtr.material_id = {$materialId} and ";
         }
-        if ( !empty($probeId) ) {
+        if (!empty($probeId)) {
             $where .= "umtr.id = {$probeId} and ";
         }
 
@@ -405,7 +480,7 @@ class Material extends Model
         $labInfo = [];
         while ($row = $sql->Fetch()) {
 
-            if ( !isset($result[$row['material_id']]['price']) ) {
+            if (!isset($result[$row['material_id']]['price'])) {
                 $result[$row['material_id']]['price'] = 0;
             }
 
@@ -418,16 +493,16 @@ class Material extends Model
             $result[$row['material_id']]['material_name'] = $row['material_name'];
             $result[$row['material_id']]['groups'] = unserialize($row['GROUPS']);
 
-            if ( !isset($result[$row['material_id']]['probe'][$row['id']]['price']) ) {
+            if (!isset($result[$row['material_id']]['probe'][$row['id']]['price'])) {
                 $result[$row['material_id']]['probe'][$row['id']]['price'] = 0;
             }
 
-            if ( !isset($result[$row['material_id']]['probe'][$row['id']]['number_method']) ) {
+            if (!isset($result[$row['material_id']]['probe'][$row['id']]['number_method'])) {
                 $result[$row['material_id']]['probe'][$row['id']]['number_method'] = 0;
             }
 
             $count = $row['probe_number'] + 1;
-            $result[$row['material_id']]['probe'][$row['id']]['cipher'] = empty($row['cipher'])? 'Не присвоен шифр #'.$count : $row['cipher'];
+            $result[$row['material_id']]['probe'][$row['id']]['cipher'] = empty($row['cipher']) ? 'Не присвоен шифр #' . $count : $row['cipher'];
             $result[$row['material_id']]['probe'][$row['id']]['probe_number'] = $row['probe_number'];
             $result[$row['material_id']]['probe'][$row['id']]['name_for_protocol'] = htmlentities($row['name_for_protocol']);
             $result[$row['material_id']]['probe'][$row['id']]['group'] = $row['group'];
@@ -438,15 +513,17 @@ class Material extends Model
             $result[$row['material_id']]['probe'][$row['id']]['is_send'] = $row['is_send'];
             $result[$row['material_id']]['probe'][$row['id']]['date_send'] = date('d.m.Y H:i', strtotime($row['date_send']));
 
-            if ( empty($row['ugtp_id']) ) { $row['ugtp_id'] = 'new_0'; }
+            if (empty($row['ugtp_id'])) {
+                $row['ugtp_id'] = 'new_0';
+            }
 
             $methodData = $methodsModel->get($row['method_id']);
 
-//            if ( !isset($labInfo[$row['id']]) ) {
-//                $labInfo[$row['id']] = $methodData['lab_info'];
-//            } else {
-//                $labInfo[$row['id']] = array_merge($labInfo[$row['id']], $methodData['lab_info']);
-//            }
+            //            if ( !isset($labInfo[$row['id']]) ) {
+            //                $labInfo[$row['id']] = $methodData['lab_info'];
+            //            } else {
+            //                $labInfo[$row['id']] = array_merge($labInfo[$row['id']], $methodData['lab_info']);
+            //            }
 
             $labInfo[$row['id']] = array_unique($labInfo[$row['id']], SORT_REGULAR);
 
@@ -454,7 +531,7 @@ class Material extends Model
             $labsArray = [];
 
             foreach ($labs as $value) {
-                $labsArray []= $value['short_name'];
+                $labsArray[] = $value['short_name'];
             }
 
             $currentProbeState = 'МФЦ';
@@ -474,21 +551,21 @@ class Material extends Model
             $acceptStatus = $probeModel->getAcceptStatus($row['id']);
             $acceptUser = [];
             foreach ($acceptStatus as $status) {
-                if ( $status['accept_probe'] == 1 ) {
+                if ($status['accept_probe'] == 1) {
                     $acceptUser[] = $status['user_info'];
                 }
             }
 
-            if ( !empty($acceptUser) ) {
+            if (!empty($acceptUser)) {
                 $result[$row['material_id']]['probe'][$row['id']]['state'] = "Проба принята: " . implode(', ', array_column($acceptUser, 'short_name'));
             }
 
 
-            if ( !empty($methodData) ) {
+            if (!empty($methodData)) {
                 $result[$row['material_id']]['probe'][$row['id']]['number_method']++;
             }
 
-            if ( isset($row['price']) && !is_null($row['price']) ) {
+            if (isset($row['price']) && !is_null($row['price'])) {
                 $methodData['price'] = $row['price'];
             }
 
@@ -497,7 +574,7 @@ class Material extends Model
             $methodData['is_have_result'] = 0;
             $sheet = json_decode($row['measuring_sheet'], true);
             $actualVal = json_decode($row['actual_value'], true);
-            if ( !empty($sheet) || $actualVal[0] != '' ) {
+            if (!empty($sheet) || $actualVal[0] != '') {
                 $methodData['is_have_result'] = 1;
             }
 
@@ -523,10 +600,10 @@ class Material extends Model
 
         $where = '';
 
-        if ( !empty($materialId) ) {
+        if (!empty($materialId)) {
             $where .= "umtr.material_id = {$materialId} and ";
         }
-        if ( !empty($probeId) ) {
+        if (!empty($probeId)) {
             $where .= "umtr.id = {$probeId} and ";
         }
 
@@ -552,7 +629,7 @@ class Material extends Model
         $labInfo = [];
         while ($row = $sql->Fetch()) {
 
-            if ( !isset($result[$row['material_id']]['price']) ) {
+            if (!isset($result[$row['material_id']]['price'])) {
                 $result[$row['material_id']]['price'] = 0;
             }
 
@@ -565,16 +642,16 @@ class Material extends Model
             $result[$row['material_id']]['material_name'] = $row['material_name'];
             $result[$row['material_id']]['groups'] = unserialize($row['GROUPS']);
 
-            if ( !isset($result[$row['material_id']]['probe'][$row['id']]['price']) ) {
+            if (!isset($result[$row['material_id']]['probe'][$row['id']]['price'])) {
                 $result[$row['material_id']]['probe'][$row['id']]['price'] = 0;
             }
 
-            if ( !isset($result[$row['material_id']]['probe'][$row['id']]['number_method']) ) {
+            if (!isset($result[$row['material_id']]['probe'][$row['id']]['number_method'])) {
                 $result[$row['material_id']]['probe'][$row['id']]['number_method'] = 0;
             }
 
             $count = $row['probe_number'] + 1;
-            $result[$row['material_id']]['probe'][$row['id']]['cipher'] = empty($row['cipher'])? 'Не присвоен шифр #'.$count : $row['cipher'];
+            $result[$row['material_id']]['probe'][$row['id']]['cipher'] = empty($row['cipher']) ? 'Не присвоен шифр #' . $count : $row['cipher'];
             $result[$row['material_id']]['probe'][$row['id']]['probe_number'] = $row['probe_number'];
             $result[$row['material_id']]['probe'][$row['id']]['name_for_protocol'] = htmlentities($row['name_for_protocol']);
             $result[$row['material_id']]['probe'][$row['id']]['group'] = $row['group'];
@@ -584,15 +661,17 @@ class Material extends Model
             $result[$row['material_id']]['probe'][$row['id']]['is_send'] = $row['is_send'];
             $result[$row['material_id']]['probe'][$row['id']]['date_send'] = date('d.m.Y H:i', strtotime($row['date_send']));
 
-            if ( empty($row['ugtp_id']) ) { $row['ugtp_id'] = 'new_0'; }
+            if (empty($row['ugtp_id'])) {
+                $row['ugtp_id'] = 'new_0';
+            }
 
             $methodData = $methodsModel->get($row['method_id']);
 
-//            if ( !isset($labInfo[$row['id']]) ) {
-//                $labInfo[$row['id']] = $methodData['lab_info'];
-//            } else {
-//                $labInfo[$row['id']] = array_merge($labInfo[$row['id']], $methodData['lab_info']);
-//            }
+            //            if ( !isset($labInfo[$row['id']]) ) {
+            //                $labInfo[$row['id']] = $methodData['lab_info'];
+            //            } else {
+            //                $labInfo[$row['id']] = array_merge($labInfo[$row['id']], $methodData['lab_info']);
+            //            }
 
             $labInfo[$row['id']] = array_unique($labInfo[$row['id']], SORT_REGULAR);
 
@@ -600,7 +679,7 @@ class Material extends Model
             $labsArray = [];
 
             foreach ($labs as $value) {
-                $labsArray []= $value['short_name'];
+                $labsArray[] = $value['short_name'];
             }
 
             $result[$row['material_id']]['probe'][$row['id']]['is_in_act'] = $row['in_act'];
@@ -612,21 +691,21 @@ class Material extends Model
             $acceptStatus = $probeModel->getAcceptStatus($row['id']);
             $acceptUser = [];
             foreach ($acceptStatus as $status) {
-                if ( $status['accept_probe'] == 1 ) {
+                if ($status['accept_probe'] == 1) {
                     $acceptUser[] = $status['user_info'];
                 }
             }
 
-            if ( !empty($acceptUser) ) {
+            if (!empty($acceptUser)) {
                 $result[$row['material_id']]['probe'][$row['id']]['state'] = "Проба принята: " . implode(', ', array_column($acceptUser, 'short_name'));
             }
 
 
-            if ( !empty($methodData) ) {
+            if (!empty($methodData)) {
                 $result[$row['material_id']]['probe'][$row['id']]['number_method']++;
             }
 
-            if ( isset($row['price']) && !is_null($row['price']) ) {
+            if (isset($row['price']) && !is_null($row['price'])) {
                 $methodData['price'] = $row['price'];
             }
 
@@ -635,7 +714,7 @@ class Material extends Model
             $methodData['is_have_result'] = 0;
             $sheet = json_decode($row['measuring_sheet'], true);
             $actualVal = json_decode($row['actual_value'], true);
-            if ( !empty($sheet) || $actualVal[0] != '' ) {
+            if (!empty($sheet) || $actualVal[0] != '') {
                 $methodData['is_have_result'] = 1;
             }
 
@@ -698,7 +777,7 @@ class Material extends Model
     public function setMaterialToRequest($dealId, $dataList)
     {
         // TODO: не помню зачем, возможно не надо
-//        $this->DB->Query("DELETE FROM `MATERIALS_TO_REQUESTS` WHERE ID_DEAL = {$dealId}");
+        //        $this->DB->Query("DELETE FROM `MATERIALS_TO_REQUESTS` WHERE ID_DEAL = {$dealId}");
 
         $mtrArrayId = [];
 
@@ -723,12 +802,12 @@ class Material extends Model
                 'material_number' => $m_number
             ];
 
-//            for ($i = 0; $i < $material['count']; $i++) {
-//                $dataProbe['probe_number'] = $k;
-//                $mtrId = $this->DB->Insert('ulab_material_to_request', $dataProbe);
-//                $k++;
-//				$mtrArrayId[] = $mtrId;
-//            }
+            //            for ($i = 0; $i < $material['count']; $i++) {
+            //                $dataProbe['probe_number'] = $k;
+            //                $mtrId = $this->DB->Insert('ulab_material_to_request', $dataProbe);
+            //                $k++;
+            //				$mtrArrayId[] = $mtrId;
+            //            }
 
             $m_number++;
         }
@@ -736,33 +815,32 @@ class Material extends Model
         return $mtrArrayId;
     }
 
-	/**
-	 * @param $dealId
-	 * @param $dataList
-	 * @return array
-	 */
-	public function setMaterialToRequestNew($dealId, $oldDealId)
-	{
-		$materials = $this->DB->Query(
-			"SELECT * 
+    /**
+     * @param $dealId
+     * @param $dataList
+     * @return array
+     */
+    public function setMaterialToRequestNew($dealId, $oldDealId)
+    {
+        $materials = $this->DB->Query(
+            "SELECT * 
                     FROM `ulab_material_to_request` 
                     WHERE deal_id = {$oldDealId}"
-		);
+        );
 
-		while ($row = $materials->fetch())
-		{
-			$oldMtr = $row['id'];
-			$dataMtr = [];
+        while ($row = $materials->fetch()) {
+            $oldMtr = $row['id'];
+            $dataMtr = [];
 
-			$dataMtr = [
-				'material_id' => $row['material_id'],
-				'deal_id' => $dealId,
-				'probe_number' => $row['probe_number'],
-				'material_number' => $row['material_number'],
-				'group' => $row['group'],
-			];
+            $dataMtr = [
+                'material_id' => $row['material_id'],
+                'deal_id' => $dealId,
+                'probe_number' => $row['probe_number'],
+                'material_number' => $row['material_number'],
+                'group' => $row['group'],
+            ];
 
-			$newIdMtr = $this->DB->Insert("ulab_material_to_request", $dataMtr);
+            $newIdMtr = $this->DB->Insert("ulab_material_to_request", $dataMtr);
 
             $gostRes = $this->DB->Query("SELECT 
                                             ugp.*,
@@ -775,26 +853,25 @@ class Material extends Model
                                         WHERE 
                                             ugp.material_to_request_id = {$oldMtr}");
 
-			while ($gostRow = $gostRes->fetch())
-			{
-				$dataGost = [];
+            while ($gostRow = $gostRes->fetch()) {
+                $dataGost = [];
 
-				$dataGost = [
-					'method_id' => $gostRow['method_id'],
-					'new_method_id' => $gostRow['new_method_id'],
-					'conditions_id' => "",
-					'tech_condition_id' => "",
-					'price' => $gostRow['material_price'],
-					'material_to_request_id' => $newIdMtr,
-					'gost_number' => $gostRow['gost_number'],
-				];
+                $dataGost = [
+                    'method_id' => $gostRow['method_id'],
+                    'new_method_id' => $gostRow['new_method_id'],
+                    'conditions_id' => "",
+                    'tech_condition_id' => "",
+                    'price' => $gostRow['material_price'],
+                    'material_to_request_id' => $newIdMtr,
+                    'gost_number' => $gostRow['gost_number'],
+                ];
 
-				$this->DB->Insert("ulab_gost_to_probe", $dataGost);
-			}
-		}
+                $this->DB->Insert("ulab_gost_to_probe", $dataGost);
+            }
+        }
 
-		return true;
-	}
+        return true;
+    }
 
 
     /**
@@ -807,7 +884,7 @@ class Material extends Model
 
         $sql = $this->DB->Query("select ID from MATERIALS where NAME like '{$name}'")->Fetch();
 
-        if ( !empty($sql['ID']) ) {
+        if (!empty($sql['ID'])) {
             return $sql['ID'];
         }
 
@@ -845,7 +922,8 @@ class Material extends Model
      * @param $data
      * @return false|mixed|string
      */
-    public function probeAdd($data) {
+    public function probeAdd($data)
+    {
         $probeData = [
             'material_request_id' => $data['material_request_id'],
             'cipher' => $this->quoteStr($this->DB->ForSql(trim($data['cipher']))),
@@ -876,7 +954,8 @@ class Material extends Model
      * @param $data
      * @return false|mixed|string
      */
-    public function gostAdd($data) {
+    public function gostAdd($data)
+    {
         $gostData = [
             'probe_id' => $data['probe_id'],
             'gost_method' => $data['gost_method'],
@@ -892,7 +971,7 @@ class Material extends Model
     public function fillCipher($dealId = 0)
     {
         $where = "1";
-        if ( $dealId > 0 ) {
+        if ($dealId > 0) {
             $where = "mtr.ID_DEAL = {$dealId}";
         }
 
@@ -916,7 +995,7 @@ class Material extends Model
 
         while ($row = $stmpMtr->Fetch()) {
             $date = strtotime($row['ACT_DATE']);
-            $year = date("Y", $date)%10 ? substr(date("Y", $date), -2) : date("Y", $date);
+            $year = date("Y", $date) % 10 ? substr(date("Y", $date), -2) : date("Y", $date);
 
             $cipher = $row['ACT_NUM'] . '.' . $row['num'] . '/' . $year;
 
@@ -937,7 +1016,7 @@ class Material extends Model
     public function addCipher($dealId = 0)
     {
         $where = "1";
-        if ( $dealId > 0 ) {
+        if ($dealId > 0) {
             $where = "umtr.deal_id = {$dealId}";
         }
 
@@ -956,40 +1035,40 @@ class Material extends Model
               umtr.deal_id = ab.ID_Z AND umtr.mtr_id <> 0 AND {$where} 
             ORDER BY 
               umtr.material_number, umtr.id"
-		);
+        );
 
-		$i = 1;
-		while ($row = $umtr->Fetch()) {
-			$date = strtotime($row['ACT_DATE']);
-			$year = date("Y", $date) % 10 ? substr(date("Y", $date), -2) : date("Y", $date);
+        $i = 1;
+        while ($row = $umtr->Fetch()) {
+            $date = strtotime($row['ACT_DATE']);
+            $year = date("Y", $date) % 10 ? substr(date("Y", $date), -2) : date("Y", $date);
 
-			if (!empty($row['cipher'])) {
-				continue;
-			}
+            if (!empty($row['cipher'])) {
+                continue;
+            }
 
-			$cipher = $row['ACT_NUM'] . '.' . $i . '/' . $year;
+            $cipher = $row['ACT_NUM'] . '.' . $i . '/' . $year;
 
-			$dateProbe = [
-				'cipher' => "'{$cipher}'"
-			];
+            $dateProbe = [
+                'cipher' => "'{$cipher}'"
+            ];
 
-			$this->DB->Update("ulab_material_to_request", $dateProbe, "WHERE id = {$row['umtr_id']}");
-			$i++;
-		}
-	}
+            $this->DB->Update("ulab_material_to_request", $dateProbe, "WHERE id = {$row['umtr_id']}");
+            $i++;
+        }
+    }
 
     public function getZern()
-	{
-		$result = [];
+    {
+        $result = [];
 
-		$res = $this->DB->Query("SELECT * FROM ZERN");
+        $res = $this->DB->Query("SELECT * FROM ZERN");
 
-		while ($row = $res->Fetch()) {
-			$result[] = $row;
-		}
+        while ($row = $res->Fetch()) {
+            $result[] = $row;
+        }
 
-		return $result;
-	}
+        return $result;
+    }
 
     public function getSieveAndNormNew($id)
     {
@@ -1001,23 +1080,23 @@ class Material extends Model
 
         $arrayData = json_decode($res['DATA'], JSON_UNESCAPED_UNICODE);
 
-//        foreach ($arrayData['round']['200']['seave_values__to'] as $key => $value) {
-//            if(empty($value) && empty($arrayData['round']['200']['seave_values__from'][$key])) {
-//                continue;
-//            }
-//
-//            $sieveTitle = $this->DB->Query("SELECT title FROM sieves WHERE id = '{$key}'")->Fetch()['title'];
-//
-//            $this->pre($arrayData, true);
-//
-//            $sieveTitle = str_replace('менее', '<', $sieveTitle);
-//            $sieveTitle = str_replace(' мм', '', $sieveTitle);
-//
-//            $result['sieve'] []= $sieveTitle;
-//
-//            $result['norm_to'] []= $value;
-//            $result['norm_from'] []= $arrayData['round']['200']['seave_values__from'][$key];
-//        }
+        //        foreach ($arrayData['round']['200']['seave_values__to'] as $key => $value) {
+        //            if(empty($value) && empty($arrayData['round']['200']['seave_values__from'][$key])) {
+        //                continue;
+        //            }
+        //
+        //            $sieveTitle = $this->DB->Query("SELECT title FROM sieves WHERE id = '{$key}'")->Fetch()['title'];
+        //
+        //            $this->pre($arrayData, true);
+        //
+        //            $sieveTitle = str_replace('менее', '<', $sieveTitle);
+        //            $sieveTitle = str_replace(' мм', '', $sieveTitle);
+        //
+        //            $result['sieve'] []= $sieveTitle;
+        //
+        //            $result['norm_to'] []= $value;
+        //            $result['norm_from'] []= $arrayData['round']['200']['seave_values__from'][$key];
+        //        }
 
         $lowerMkmArray = [];
         $lowerMmArray = [];
@@ -1025,7 +1104,7 @@ class Material extends Model
         $mkmArray = [];
 
         foreach ($arrayData['round']['200']['seave_values__to'] as $key => $value) {
-            if(empty($value) && empty($arrayData['round']['200']['seave_values__from'][$key])) {
+            if (empty($value) && empty($arrayData['round']['200']['seave_values__from'][$key])) {
                 continue;
             }
 
@@ -1033,35 +1112,35 @@ class Material extends Model
 
             $sieveTitle = str_replace(',', '.', $sieveTitle);
 
-            if(is_numeric(strpos($sieveTitle, 'менее '))) {
+            if (is_numeric(strpos($sieveTitle, 'менее '))) {
                 $sieveTitle = str_replace('менее ', '', $sieveTitle);
 
-                if(is_numeric(strpos($sieveTitle, ' мкм'))) {
+                if (is_numeric(strpos($sieveTitle, ' мкм'))) {
                     $sieveTitle = str_replace(' мкм', '', $sieveTitle);
 
-                    $lowerMkmArray [$sieveTitle]= [
+                    $lowerMkmArray[$sieveTitle] = [
                         'from' => $arrayData['round']['200']['seave_values__from'][$key],
                         'to' => $value
                     ];
-                }else {
+                } else {
                     $sieveTitle = str_replace(' мм', '', $sieveTitle);
 
-                    $lowerMmArray [$sieveTitle]= [
+                    $lowerMmArray[$sieveTitle] = [
                         'from' => $arrayData['round']['200']['seave_values__from'][$key],
                         'to' => $value
                     ];
                 }
-            }else if(is_numeric(strpos($sieveTitle, ' мкм'))) {
+            } else if (is_numeric(strpos($sieveTitle, ' мкм'))) {
                 $sieveTitle = str_replace(' мкм', '', $sieveTitle);
 
-                $mkmArray [$sieveTitle] = [
+                $mkmArray[$sieveTitle] = [
                     'from' => $arrayData['round']['200']['seave_values__from'][$key],
                     'to' => $value
                 ];
-            }else {
+            } else {
                 $sieveTitle = str_replace(' мм', '', $sieveTitle);
 
-                $mmArray [$sieveTitle] = [
+                $mmArray[$sieveTitle] = [
                     'from' => $arrayData['round']['200']['seave_values__from'][$key],
                     'to' => $value
                 ];
@@ -1074,98 +1153,99 @@ class Material extends Model
         krsort($lowerMkmArray);
 
         foreach ($mmArray as $key => $value) {
-            $result['norm_from'] []= $value['from'];
-            $result['norm_to'] []= $value['to'];
-            $result['sieve'] []= $key;
+            $result['norm_from'][] = $value['from'];
+            $result['norm_to'][] = $value['to'];
+            $result['sieve'][] = $key;
         }
 
         foreach ($mkmArray as $key => $value) {
-            $result['norm_from'] []= $value['from'];
-            $result['norm_to'] []= $value['to'];
-            $result['sieve'] []= $key . ' мкм';
+            $result['norm_from'][] = $value['from'];
+            $result['norm_to'][] = $value['to'];
+            $result['sieve'][] = $key . ' мкм';
         }
 
         foreach ($lowerMmArray as $key => $value) {
-            $result['norm_from'] []= $value['from'];
-            $result['norm_to'] []= $value['to'];
-            $result['sieve'] []= 'менее ' . $key . ' мм';
+            $result['norm_from'][] = $value['from'];
+            $result['norm_to'][] = $value['to'];
+            $result['sieve'][] = 'менее ' . $key . ' мм';
         }
 
         foreach ($lowerMkmArray as $key => $value) {
-            $result['norm_from'] []= $value['from'];
-            $result['norm_to'] []= $value['to'];
-            $result['sieve'] []= 'менее ' . $key . ' мкм';
+            $result['norm_from'][] = $value['from'];
+            $result['norm_to'][] = $value['to'];
+            $result['sieve'][] = 'менее ' . $key . ' мкм';
         }
 
         return $result;
     }
 
-	public function getSieveAndNorm($id)
-	{
-		$result = [];
+    public function getSieveAndNorm($id)
+    {
+        $result = [];
 
-		$res = $this->DB->Query("SELECT * FROM ZERN WHERE ID = {$id}")->Fetch();
+        $res = $this->DB->Query("SELECT * FROM ZERN WHERE ID = {$id}")->Fetch();
 
-		$norm1 = unserialize($res['NORM1']);
-		$norm2 = unserialize($res['NORM2']);
-		$sieve = [];
-		$norm_from = [];
-		$norm_to = [];
-		$m = [];
+        $norm1 = unserialize($res['NORM1']);
+        $norm2 = unserialize($res['NORM2']);
+        $sieve = [];
+        $norm_from = [];
+        $norm_to = [];
+        $m = [];
 
-		foreach ($norm1 as $key => $val) {
-			if ($val == '') {
-				continue;
-			}
-			$norm_from[] = $val;
-			$norm_to[] = $norm2[$key];
-			if (gettype(self::SIEVE_ARR[$key]) != 'string') {
-				$sieve[] = (float)str_replace(',', '.', self::SIEVE_ARR[$key]);
-			} else {
-				$sieve[] = self::SIEVE_ARR[$key];
-			}
-		}
-//		$this->pre($sieve);
-//		arsort($sieve);
+        foreach ($norm1 as $key => $val) {
+            if ($val == '') {
+                continue;
+            }
+            $norm_from[] = $val;
+            $norm_to[] = $norm2[$key];
+            if (gettype(self::SIEVE_ARR[$key]) != 'string') {
+                $sieve[] = (float)str_replace(',', '.', self::SIEVE_ARR[$key]);
+            } else {
+                $sieve[] = self::SIEVE_ARR[$key];
+            }
+        }
+        //		$this->pre($sieve);
+        //		arsort($sieve);
 
 
 
-		foreach ($sieve as $k => $item) {
-			if (stripos($sieve[$k], 'менее') !== false) {
-				$m[] = [
-					'name' => str_replace('.', ',', $sieve[$k]),
-					'nf1' => $norm_from[$k],
-					'nt1' => $norm_to[$k],
-				];
-			} else {
-				$sieve1[] = str_replace('.', ',', $sieve[$k]);
-				$norm_from1[] = $norm_from[$k];
-				$norm_to1[] = $norm_to[$k];
-			}
-		}
+        foreach ($sieve as $k => $item) {
+            if (stripos($sieve[$k], 'менее') !== false) {
+                $m[] = [
+                    'name' => str_replace('.', ',', $sieve[$k]),
+                    'nf1' => $norm_from[$k],
+                    'nt1' => $norm_to[$k],
+                ];
+            } else {
+                $sieve1[] = str_replace('.', ',', $sieve[$k]);
+                $norm_from1[] = $norm_from[$k];
+                $norm_to1[] = $norm_to[$k];
+            }
+        }
 
-		foreach ($m as $val) {
-			array_push($sieve1, $val['name']);
-			array_push($norm_from1, $val['nf1']);
-			array_push($norm_to1, $val['nt1']);
-		}
+        foreach ($m as $val) {
+            array_push($sieve1, $val['name']);
+            array_push($norm_from1, $val['nf1']);
+            array_push($norm_to1, $val['nt1']);
+        }
 
-		$result = [
-			'NAME' => $res['NAME'],
-			'norm_from' => $norm_from1,
-			'norm_to' => $norm_to1,
-			'sieve' => $sieve1,
-		];
+        $result = [
+            'NAME' => $res['NAME'],
+            'norm_from' => $norm_from1,
+            'norm_to' => $norm_to1,
+            'sieve' => $sieve1,
+        ];
 
-		return $result;
-	}
+        return $result;
+    }
 
 
     /**
      * @param $matID
      * @return array
      */
-    public function getGostToMaterialByMatID($matID) {
+    public function getGostToMaterialByMatID($matID)
+    {
 
         $result = [];
 
@@ -1176,7 +1256,8 @@ class Material extends Model
                     FROM `gost_to_material` gm
                     inner join `ulab_methods` as m on gm.method_id = m.id 
                     inner join `ulab_gost` as g on g.id = m.gost_id
-                    WHERE gm.`material_id` = {$matID} ");
+                    WHERE gm.`material_id` = {$matID} "
+        );
 
         while ($row = $res->Fetch()) {
             $strYear = !empty($row['year']) ? "-{$row['year']}" : '';
@@ -1205,7 +1286,6 @@ class Material extends Model
             ];
 
             $this->DB->Insert('gost_to_material', $dataGost);
-
         }
     }
 
@@ -1223,7 +1303,7 @@ class Material extends Model
             'dir' => 'DESC'
         ];
 
-        if ( !empty($filter['search']) ) {
+        if (!empty($filter['search'])) {
             // Заявка
             if (isset($filter['search']['NAME'])) {
                 $where .= "m.NAME LIKE '%{$filter['search']['NAME']}%' AND ";
@@ -1290,70 +1370,71 @@ class Material extends Model
     }
 
 
-	/**
-	 * @param $id
-	 * @param $data
-	 */
-	public function updateScheme($id, $data)
-	{
-		$data['name'] = $this->quoteStr($data['name']);
-		$this->DB->Update('ulab_material_scheme', $data, "where id = {$id}");
-	}
+    /**
+     * @param $id
+     * @param $data
+     */
+    public function updateScheme($id, $data)
+    {
+        $data['name'] = $this->quoteStr($data['name']);
+        $this->DB->Update('ulab_material_scheme', $data, "where id = {$id}");
+    }
 
-	/**
-	 * @param $id
-	 * @param $data
-	 */
-	public function addNewScheme($data)
-	{	$data['name'] = $this->quoteStr($data['name']);
-		$id = $this->DB->Insert('ulab_material_scheme', $data);
-		return $id;
-	}
-
-
-	/**
-	 * @param $id
-	 * @param $data
-	 */
-	public function addGostToScheme($id, $data)
-	{
-		$this->DB->Query("delete from ulab_scheme_param where scheme_id = {$id}");
-
-		if (!empty($data)) {
-			foreach ($data as $gost) {
-				$gost['scheme_id'] = $id;
-				$this->DB->Insert('ulab_scheme_param', $gost);
-			}
-		}
-	}
+    /**
+     * @param $id
+     * @param $data
+     */
+    public function addNewScheme($data)
+    {
+        $data['name'] = $this->quoteStr($data['name']);
+        $id = $this->DB->Insert('ulab_material_scheme', $data);
+        return $id;
+    }
 
 
-	/**
-	 * @param $id
-	 */
-	public function deleteScheme($id)
-	{
-		$this->DB->Query("delete from ulab_scheme_param where scheme_id = {$id}");
-		$this->DB->Query("delete from ulab_material_scheme where id = {$id}");
-	}
+    /**
+     * @param $id
+     * @param $data
+     */
+    public function addGostToScheme($id, $data)
+    {
+        $this->DB->Query("delete from ulab_scheme_param where scheme_id = {$id}");
+
+        if (!empty($data)) {
+            foreach ($data as $gost) {
+                $gost['scheme_id'] = $id;
+                $this->DB->Insert('ulab_scheme_param', $gost);
+            }
+        }
+    }
 
 
-	/**
-	 * @param $materialId
-	 * @return array
-	 */
-	public function getSchemeByMaterial($materialId)
-	{
-		$result = [];
+    /**
+     * @param $id
+     */
+    public function deleteScheme($id)
+    {
+        $this->DB->Query("delete from ulab_scheme_param where scheme_id = {$id}");
+        $this->DB->Query("delete from ulab_material_scheme where id = {$id}");
+    }
+
+
+    /**
+     * @param $materialId
+     * @return array
+     */
+    public function getSchemeByMaterial($materialId)
+    {
+        $result = [];
         $param = [];
 
-		$res = $this->DB->Query("SELECT ms.id, ms.name, 
+        $res = $this->DB->Query("SELECT ms.id, ms.name, 
 						sp.method_id, sp.tu_id
                     FROM `ulab_material_scheme` as ms
 					LEFT JOIN `ulab_scheme_param` as sp ON sp.scheme_id = ms.id
                     WHERE ms.`material_id` = {$materialId}");
 
-		while ($row = $res->Fetch()) {
+        while ($row = $res->Fetch()) {
             $param[$row['id']][] = [
                 'method_id' => $row['method_id'],
                 'tu_id' => $row['tu_id']
@@ -1364,11 +1445,11 @@ class Material extends Model
                 'name' => $row['name']
             ];
 
-			$result[$row['id']]['param'] = $param[$row['id']];
-		}
+            $result[$row['id']]['param'] = $param[$row['id']];
+        }
 
-		return $result;
-	}
+        return $result;
+    }
 
 
     /**
@@ -1393,20 +1474,20 @@ class Material extends Model
     }
 
     public function copyMethodGroupById($schemeOldId, $schemeId)
-	{
-//
-		$res = $this->DB->Query("select * from ulab_scheme_param where scheme_id = {$schemeOldId}");
+    {
+        //
+        $res = $this->DB->Query("select * from ulab_scheme_param where scheme_id = {$schemeOldId}");
 
-		while ($row = $res->fetch()) {
-			$data = [
-				'scheme_id' => $schemeId,
-				'method_id' => $row['method_id'],
-				'tu_id' => $row['tu_id'],
-				];
+        while ($row = $res->fetch()) {
+            $data = [
+                'scheme_id' => $schemeId,
+                'method_id' => $row['method_id'],
+                'tu_id' => $row['tu_id'],
+            ];
 
-			$this->DB->Insert("ulab_scheme_param", $data);
-		}
-	}
+            $this->DB->Insert("ulab_scheme_param", $data);
+        }
+    }
 
     /**
      * @return array

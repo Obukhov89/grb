@@ -10,8 +10,8 @@ use Bitrix\Im\Integration\Intranet\Department;
  */
 class ImportController extends Controller
 {
-    const WORKING_WITH_DEPARTMENTS = 26;// Работает с подразделениями
-    const USERS_EDIT_ONBOARDING = [1];// Редактирует онбординг
+    const WORKING_WITH_DEPARTMENTS = 26; // Работает с подразделениями
+    const USERS_EDIT_ONBOARDING = [1]; // Редактирует онбординг
     const MODULE_UPLOAD_DIR = "/../../../upload/"; // UPLOAD_DIR;
 
     /**
@@ -73,7 +73,7 @@ class ImportController extends Controller
         $this->view('import');
     }
 
-        /**
+    /**
      * @desc Страница внесения сведений о компании (лаборатории)
      * @order 2
      */
@@ -82,7 +82,7 @@ class ImportController extends Controller
         $this->model('Permission')->checkPermission(__FUNCTION__, __FILE__);
 
         $this->data['title'] = 'Внесение сведений о руководстве';
-                
+
         /** @var Company $companyModel */
         $companyModel = $this->model('Company');
 
@@ -118,7 +118,7 @@ class ImportController extends Controller
         /** @var Company $companyModel */
         $companyModel = $this->model('Company');
 
-        $this->data['file'] ='logo.png';
+        $this->data['file'] = 'logo.png';
         $this->data['title'] = 'Внесение сведений о компании (лаборатории)';
         $this->data['is_file_exists'] = file_exists(UPLOAD_DIR . 'import/' . $this->data['file']);
 
@@ -158,7 +158,7 @@ class ImportController extends Controller
         $this->data['title'] = 'Внесение сведений об отделах (подразделениях)';
 
         $deptList = $userModel->getDepartmentsList();
-        $deptHead = array_filter($deptList, function($row) {
+        $deptHead = array_filter($deptList, function ($row) {
             return $row['ID_HEAD_USER'] !== null;
         });
         $deptHeadList = array_values($deptHead);
@@ -499,7 +499,7 @@ class ImportController extends Controller
         $this->addCSS("/assets/plugins/magnific-popup/magnific-popup.css");
         $this->addJs('/assets/plugins/magnific-popup/jquery.magnific-popup.min.js');
 
-        $this->addJs("/modules/Import/assets/js/department.js?v=".rand());
+        $this->addJs("/modules/Import/assets/js/department.js?v=" . rand());
 
         $this->view('department');
     }
@@ -546,7 +546,7 @@ class ImportController extends Controller
 
         //$crypter = new Crypter(ENCRYPTION_KEY);
 
-        $this->data['file'] ='logo.png';
+        $this->data['file'] = 'logo.png';
         $this->data['title'] = 'Внесения сведений о провайдере электронной почты';
 
         $this->data['is_file_exists'] = file_exists(UPLOAD_DIR . "import/mail/{$this->data['file']}");
@@ -580,7 +580,7 @@ class ImportController extends Controller
 
         /** @var Import $importModel */
         $importModel = $this->model('Import');
-        
+
         $this->data['title'] = 'Лабораторная база знаний';
         $this->data['onboarding'] = [];
 
@@ -736,26 +736,26 @@ class ImportController extends Controller
             $this->redirect($location);
         }
 
-        
+
 
         if (!isset($_POST['form']['ip'])) {           //Если выключен ИП, то проверяем ОГРН и КПП
             // ОГРН
             $valid = $this->validateNumber($_POST['form']['ogrn'], "ОГРН", false, 13);
-            if ( !$valid['success'] ) {
+            if (!$valid['success']) {
                 $this->showErrorMessage($valid['error']);
                 $this->redirect($location);
             }
 
             // КПП
             $valid = $this->validateNumber($_POST['form']['kpp'], "КПП", false, 9);
-            if ( !$valid['success'] ) {
+            if (!$valid['success']) {
                 $this->showErrorMessage($valid['error']);
                 $this->redirect($location);
             }
         } else {                                    //Если ИП включен, то проверяем ОГРНИП
             // ОГРНИП
             $valid = $this->validateNumber($_POST['form']['ogrnip'], "ОГРНИП", false, 15);
-            if ( !$valid['success'] ) {
+            if (!$valid['success']) {
                 $this->showErrorMessage($valid['error']);
                 $this->redirect($location);
             }
@@ -958,7 +958,7 @@ class ImportController extends Controller
         }
     }
 
-       /**
+    /**
      * @desc Создание изменение отделение
      * @param $deptid
      * @hide true
@@ -985,7 +985,6 @@ class ImportController extends Controller
         $this->showSuccessMessage($successMsg);
         unset($_SESSION['dept_post']);
         $this->redirect($location);
-
     }
 
     /**
@@ -1021,7 +1020,7 @@ class ImportController extends Controller
     {
         /** @var User $companyModel */
         $userModel = $this->model('User');
-        
+
         $location = '/user/list/';
         $successMsg = !empty($_POST['user_id']) ? 'Сведения о сотруднике успешно изменены' : 'Сведения о сотруднике успешно сохранены';
 
@@ -1151,7 +1150,7 @@ class ImportController extends Controller
             $errorMsg = 'Не удалось сохранить данные раздела';
         }
 
-        if ( empty($result) ) {
+        if (empty($result)) {
             $this->showErrorMessage($errorMsg);
         } else {
             unset($_SESSION['onboarding_post']);
@@ -1376,20 +1375,20 @@ class ImportController extends Controller
         ];
 
         foreach ($_POST['columns'] as $column) {
-            if ( $column['search']['value'] !== '' ) {
+            if ($column['search']['value'] !== '') {
                 $filter['search'][$column['data']] = $column['search']['value'];
             }
         }
 
-        if ( isset($_POST['order']) && !empty($_POST['columns']) ) {
+        if (isset($_POST['order']) && !empty($_POST['columns'])) {
             $filter['order']['by']  = $_POST['columns'][$_POST['order'][0]['column']]['data'];
             $filter['order']['dir'] = $_POST['order'][0]['dir'];
         }
 
-        if ( !empty($_POST['stage']) ) {
+        if (!empty($_POST['stage'])) {
             $filter['search']['stage'] = $_POST['stage'];
         }
-        if ( !empty($_POST['lab']) ) {
+        if (!empty($_POST['lab'])) {
             $filter['search']['lab'] = $_POST['lab'];
         }
 
@@ -1430,9 +1429,10 @@ class ImportController extends Controller
     }
 
     /**
-    * @hide true
+     * @hide true
      */
-    public function getLabAjax() {
+    public function getLabAjax()
+    {
         global $APPLICATION;
 
         $APPLICATION->RestartBuffer();
@@ -1701,7 +1701,7 @@ class ImportController extends Controller
 
         $response = [];
 
-        if ( !empty($_POST['user_id']) ) {
+        if (!empty($_POST['user_id'])) {
             /** @var User $userModel */
             $userModel = $this->model('User');
             $response = $userModel->getUserData($_POST['user_id']);
@@ -1768,20 +1768,20 @@ class ImportController extends Controller
         ];
 
         foreach ($_POST['columns'] as $column) {
-            if ( $column['search']['value'] !== '' ) {
+            if ($column['search']['value'] !== '') {
                 $filter['search'][$column['data']] = $column['search']['value'];
             }
         }
 
-        if ( isset($_POST['order']) && !empty($_POST['columns']) ) {
+        if (isset($_POST['order']) && !empty($_POST['columns'])) {
             $filter['order']['by']  = $_POST['columns'][$_POST['order'][0]['column']]['data'];
             $filter['order']['dir'] = $_POST['order'][0]['dir'];
         }
 
-        if ( !empty($_POST['stage']) ) {
+        if (!empty($_POST['stage'])) {
             $filter['search']['stage'] = $_POST['stage'];
         }
-        if ( !empty($_POST['lab']) ) {
+        if (!empty($_POST['lab'])) {
             $filter['search']['lab'] = $_POST['lab'];
         }
 
@@ -1859,7 +1859,7 @@ class ImportController extends Controller
 
         $response = [];
 
-        if ( !empty($_POST['department_id']) ) {
+        if (!empty($_POST['department_id'])) {
             /** @var User $userModel */
             $userModel = $this->model('User');
             $response = $userModel->getUsersByDeparment($_POST['department_id']);
@@ -1999,7 +1999,6 @@ class ImportController extends Controller
         if (!empty($_POST['mail_id']) && !empty($_POST['email_to'])) {
             $mailModel = new Mail($_POST['mail_id']);
             $result = $mailModel->sendTestEmail($_POST['email_to']);
-
         }
 
         echo json_encode($result, JSON_UNESCAPED_UNICODE);
@@ -2067,7 +2066,7 @@ class ImportController extends Controller
         require_once __DIR__ . "/templates/import/classifier_tnved.php";
         $result = (new ImportTnvedController())->importTnvedFromTxt();
     }
-    
+
 
     public function importSoexXls()
     {
@@ -2115,5 +2114,134 @@ class ImportController extends Controller
         $result = $importModel->getRoomOborudMethods($_POST['id']);
 
         echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function getOutsideResponse()
+    {
+        $company = $this->model('Company');
+        $material = $this->model('Material');
+        $request = $this->model('Request');
+
+        $responseFile = '/var/www/html/ulab/test_response.json';
+        $jsonString = file_get_contents($responseFile);
+        $decodedFile = json_decode($jsonString, true);
+
+        $companyInfo = [];
+        $newDealData = [];
+        $companyId = 0;
+        $material_id = 0;
+        $existMaterial = false;
+        $type = "ИЦ";
+        $checkCompany = $company->getCompanyIdByInn(trim($decodedFile['organization']['inn']));
+        if (empty($checkCompany)) {
+
+            $companyInfo = $company->getCompanyByInn(trim($decodedFile['organization']['inn']));
+            try {
+                $companyId = $company->add($companyInfo['name']);
+
+                $dataBank = [
+                    'ENTITY_ID'                 => $companyId,
+                    'ENTITY_TYPE_ID'            => CCrmOwnerType::Company,
+                    'PRESET_ID'                 => $companyId,
+                    'NAME'                      => $companyInfo['name_short'],
+                    'SORT'                      => 500,
+                    'ACTIVE'                    => 'Y',
+                    'RQ_INN'                    => $companyInfo['inn'],
+                    'RQ_ACCOUNTANT'             => $companyInfo['adress'],
+                    'RQ_OGRN'                   => $companyInfo['ogrn'],
+                    'RQ_COMPANY_FULL_NAME'      => $_POST['name'],
+                    'RQ_DIRECTOR'               => $_POST['official_name'],
+                ];
+                $requisiteResult = $company->setRequisiteByCompanyId($companyId, $dataBank);
+            } catch (Exception $e) {
+                http_response_code($e->getCode() ?: 500);
+                echo json_encode([
+                    'status' => 'error',
+                    'code' => $e->getCode(),
+                    'message' => $e->getMessage(),
+                ]);
+            }
+        } else {
+            $companyInfo = $company->getRequisiteByCompanyId($checkCompany);
+        }
+
+        $newDealData = [
+            'company_id' => $companyInfo['PRESET_ID'],
+            'type' => "SALE",
+            'type_rus' => $type,
+            'assigned' => '305',
+            'arrAssigned' => [],
+        ];
+
+        $responseMaterialName = $this->normalize($decodedFile['material']['name']);
+
+        $materialsList = $material->getList();
+
+        $existMaterial = false;
+        $material_id = null;
+
+        $normalizedResponseName = $this->normalize($responseMaterialName);
+        foreach ($materialsList as $materialItem) {
+            if (!isset($materialItem['NAME'])) {
+                continue;
+            }
+
+            $normalizedDbName = $this->normalize($materialItem['NAME']);
+            if ($normalizedResponseName === $normalizedDbName) {
+                $material_id = $materialItem['ID'];
+                $existMaterial = true;
+                break;
+            }
+        }
+
+        if (!$existMaterial) {
+            try {
+                $material_id = $material->add($responseMaterialName);
+            } catch (Exception $e) {
+                http_response_code($e->getCode() ?: 500);
+                echo json_encode([
+                    'status' => 'error',
+                    'code' => $e->getCode() ?: 500,
+                    'message' => $e->getMessage(),
+                ]);
+                exit;
+            }
+        }
+
+        try {
+            $regx = "/№(\d+)/";
+            $dealId = $request->create($newDealData);
+            $newDeal = $request->getDealById($dealId);
+            preg_match($regx, $newDeal['TITLE'], $match);
+            $number = $match[1] ?? 1;
+            $dataTz = [
+                'COMPANY_TITLE' => '"' . htmlspecialchars($decodedFile['organization']['name']) . '"', //TODO: надо убрать из таблицы это поле
+                'COMPANY_ID' => $companyId,
+                'TYPE_ID' => "'SALE'",
+                'CHECK_IP' => '0',
+                'order_type' => '1',
+                'REQUEST_TITLE' => "'{$newDeal['TITLE']}'",
+                'request_number' => $number,
+                'MATERIAL' => "'{$responseMaterialName}'",
+                'STAGE_ID' => "'NEW'"
+            ];
+            $resultAddTz = $request->addTz($dealId, $dataTz);
+        } catch (Exception $e) {
+            http_response_code($e->getCode() ?: 500);
+            echo json_encode([
+                'status' => 'error',
+                'code' => $e->getCode() ?: 500,
+                'message' => $e->getMessage(),
+            ]);
+            exit;
+        }
+    }
+
+    public function normalize($str)
+    {
+        $str = trim($str);                    // Удаляем пробелы по краям
+        $str = preg_replace('/\s+/', ' ', $str); // Сжимаем пробелы
+        $str = rtrim($str, ')' . "\n\r\t\v\0"); // Удаляем скобки и пробелы в конце
+        return $str;
     }
 }
