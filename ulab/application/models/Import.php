@@ -432,4 +432,13 @@ class Import extends Model
 
         return $result;
     }
+
+    public function updateStatusResponse($status, $id_response)
+    {
+        $where = 'where id = ' . $id_response;
+
+        $arrUpadate = ['status' => "'{$status}'"];
+
+        return $this->DB->Update('responses', $arrUpadate, $where);
+    }
 }
