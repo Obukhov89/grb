@@ -18,7 +18,7 @@ class Import extends Model
         $sqlData = [];
 
         foreach ($columns as $column) {
-            if ( isset($data[$column]) ) {
+            if (isset($data[$column])) {
                 $sqlData[$column] = $this->quoteStr($this->DB->ForSql(trim($data[$column])));
             }
         }
@@ -248,7 +248,7 @@ class Import extends Model
 
         $onboarding = $this->DB->Query("select * from ulab_onboarding");
 
-        while ( $row = $onboarding->Fetch() ) {
+        while ($row = $onboarding->Fetch()) {
             $row['description'] = html_entity_decode($row['description'], ENT_QUOTES, 'UTF-8');
             $result[] = $row;
         }
@@ -264,13 +264,13 @@ class Import extends Model
     {
         $result = [];
 
-        if ( empty($onboardingId) ) {
+        if (empty($onboardingId)) {
             return $result;
         }
 
         $onboarding = $this->DB->Query("select * from ulab_onboarding where id = {$onboardingId}")->Fetch();
 
-        if ( !empty($onboarding) ) {
+        if (!empty($onboarding)) {
             $onboarding['description'] = html_entity_decode($onboarding['description'], ENT_QUOTES, 'UTF-8');
             $result = $onboarding;
         }
@@ -311,58 +311,62 @@ class Import extends Model
     }
 
     //Определяем кодировку входящего файла с помощью iconv (Utf-8 или 1251?)
-    public function getEncoding($str){
+    public function getEncoding($str)
+    {
         $cp_list = array('utf-8', 'windows-1251');
-        foreach ($cp_list as $k=>$codepage){
-            if (md5($str) === md5(iconv($codepage, $codepage, $str))){
+        foreach ($cp_list as $k => $codepage) {
+            if (md5($str) === md5(iconv($codepage, $codepage, $str))) {
                 return $codepage;
             }
         }
         return null;
     }
 
-    public function deleteAllTnVeds() {
+    public function deleteAllTnVeds()
+    {
         $this->DB->Query("DELETE FROM classifier_tnved");
         $this->DB->Query("ALTER TABLE classifier_tnved AUTO_INCREMENT=0");
     }
 
-    public function insertTnVed(array $tnved) {
+    public function insertTnVed(array $tnved)
+    {
         $this->DB->Query("INSERT INTO classifier_tnved
                         (section, `group`, position, sub_position, fullcode, name, note, short_name, date_from, date_to, parent_id) VALUES (" .
-                        ($tnved['section'] ? "'" . $tnved['section']. "'" : "NULL") . ", " .
-                        ($tnved['group'] ? "'" . $tnved['group']. "'" : "NULL") . ", " .
-                        ($tnved['position'] ? "'" . $tnved['position']. "'" : "NULL") . ", " .
-                        ($tnved['sub_position'] ? "'" . $tnved['sub_position']. "'" : "NULL") . ", " .
-                        "'" . $tnved['fullcode'] . "', " .
-                        "'" . $tnved['name'] . "', " .
-                        ($tnved['note'] ? "'" . $tnved['note']. "'" : "''") . ", " .
-                        ($tnved['short_name'] ? "'" . $tnved['short_name']. "'" : "NULL") . ", " .
-                        "'" . $tnved['date_from'] . "', " .
-                        ($tnved['date_to'] ? "'" . $tnved['date_to']. "'" : "NULL") . ", " .
-                        ($tnved['parent_id'] ? "'" . $tnved['parent_id']. "'" : "NULL") .
-                        ")");
+            ($tnved['section'] ? "'" . $tnved['section'] . "'" : "NULL") . ", " .
+            ($tnved['group'] ? "'" . $tnved['group'] . "'" : "NULL") . ", " .
+            ($tnved['position'] ? "'" . $tnved['position'] . "'" : "NULL") . ", " .
+            ($tnved['sub_position'] ? "'" . $tnved['sub_position'] . "'" : "NULL") . ", " .
+            "'" . $tnved['fullcode'] . "', " .
+            "'" . $tnved['name'] . "', " .
+            ($tnved['note'] ? "'" . $tnved['note'] . "'" : "''") . ", " .
+            ($tnved['short_name'] ? "'" . $tnved['short_name'] . "'" : "NULL") . ", " .
+            "'" . $tnved['date_from'] . "', " .
+            ($tnved['date_to'] ? "'" . $tnved['date_to'] . "'" : "NULL") . ", " .
+            ($tnved['parent_id'] ? "'" . $tnved['parent_id'] . "'" : "NULL") .
+            ")");
 
         return "Section complete";
     }
 
-    public function getTnVedParent(array $params) {
+    public function getTnVedParent(array $params)
+    {
         $query = "SELECT * FROM classifier_tnved WHERE ";
 
-        switch($params['type']) {
+        switch ($params['type']) {
             case 1:
                 $query .= "section = '{$params['parent_num']}' AND `group` IS NULL "; //Получаем родительский элемент для группы
                 break;
             case 2:
                 $query .= "`group` = '{$params['parent_num']}' AND position IS NULL AND section IS NOT NULL "; //Получаем родительский элемент для позиции
-            break;
+                break;
             case 3:
                 $query .= "`group` = '{$params['parent_grp']}' AND position = '{$params['parent_num']}' AND sub_position IS NULL "; //Получаем родительский элемент для субпозиции
-            break;
+                break;
         }
 
         $query1 = $query . " AND date_from='{$params['date']}' LIMIT 1";
         $query2 = $query . " ORDER BY date_from DESC LIMIT 1";
-        
+
         $q = $this->DB->Query($query1)->Fetch();
 
         if (!$q) {
@@ -395,7 +399,7 @@ class Import extends Model
 
         $numberRoom = $this->DB->Query("SELECT NUMBER FROM ROOMS WHERE ID = '{$roomId}'")->Fetch()['NUMBER'];
 
-        while($row = $responseMethods->Fetch()) {
+        while ($row = $responseMethods->Fetch()) {
             $strYear = !empty($row['year']) ? "-{$row['year']}" : '';
             $strClause = !empty($row['clause']) ? " {$row['clause']}" : '';
 
@@ -407,11 +411,24 @@ class Import extends Model
             ];
         }
 
-        while($row = $responseOborud->Fetch()) {
+        while ($row = $responseOborud->Fetch()) {
             $result['oboruds'][] = $row;
         }
 
         $result['room'] = $numberRoom;
+
+        return $result;
+    }
+
+    public function getNewResponse()
+    {
+        $sqlData = $this->DB->Query("select * from responses where status = 'new'");
+
+        $result = [];
+
+        while ($row = $sqlData->Fetch()) {
+            $result = $row;
+        }
 
         return $result;
     }

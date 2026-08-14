@@ -2121,120 +2121,124 @@ class ImportController extends Controller
         $company = $this->model('Company');
         $material = $this->model('Material');
         $request = $this->model('Request');
+        $import = $this->model('Import');
 
-        $responseFile = '/var/www/html/ulab/test_response.json';
-        $jsonString = file_get_contents($responseFile);
-        $decodedFile = json_decode($jsonString, true);
+        $responseFile = $import->getNewResponse();
+        echo '<pre>';
+        print_r($responseFile);
+        die;
+        // $jsonString = file_get_contents($responseFile);
+        // $decodedFile = json_decode($jsonString, true);
 
-        $companyInfo = [];
-        $newDealData = [];
-        $companyId = 0;
-        $material_id = 0;
-        $existMaterial = false;
-        $type = "ИЦ";
-        $checkCompany = $company->getCompanyIdByInn(trim($decodedFile['organization']['inn']));
-        if (empty($checkCompany)) {
+        // $companyInfo = [];
+        // $newDealData = [];
+        // $companyId = 0;
+        // $material_id = 0;
+        // $existMaterial = false;
+        // $type = "ИЦ";
+        // $checkCompany = $company->getCompanyIdByInn(trim($decodedFile['organization']['inn']));
+        // if (empty($checkCompany)) {
 
-            $companyInfo = $company->getCompanyByInn(trim($decodedFile['organization']['inn']));
-            try {
-                $companyId = $company->add($companyInfo['name']);
+        //     $companyInfo = $company->getCompanyByInn(trim($decodedFile['organization']['inn']));
+        //     try {
+        //         $companyId = $company->add($companyInfo['name']);
 
-                $dataBank = [
-                    'ENTITY_ID'                 => $companyId,
-                    'ENTITY_TYPE_ID'            => CCrmOwnerType::Company,
-                    'PRESET_ID'                 => $companyId,
-                    'NAME'                      => $companyInfo['name_short'],
-                    'SORT'                      => 500,
-                    'ACTIVE'                    => 'Y',
-                    'RQ_INN'                    => $companyInfo['inn'],
-                    'RQ_ACCOUNTANT'             => $companyInfo['adress'],
-                    'RQ_OGRN'                   => $companyInfo['ogrn'],
-                    'RQ_COMPANY_FULL_NAME'      => $_POST['name'],
-                    'RQ_DIRECTOR'               => $_POST['official_name'],
-                ];
-                $requisiteResult = $company->setRequisiteByCompanyId($companyId, $dataBank);
-            } catch (Exception $e) {
-                http_response_code($e->getCode() ?: 500);
-                echo json_encode([
-                    'status' => 'error',
-                    'code' => $e->getCode(),
-                    'message' => $e->getMessage(),
-                ]);
-            }
-        } else {
-            $companyInfo = $company->getRequisiteByCompanyId($checkCompany);
-        }
+        //         $dataBank = [
+        //             'ENTITY_ID'                 => $companyId,
+        //             'ENTITY_TYPE_ID'            => CCrmOwnerType::Company,
+        //             'PRESET_ID'                 => $companyId,
+        //             'NAME'                      => $companyInfo['name_short'],
+        //             'SORT'                      => 500,
+        //             'ACTIVE'                    => 'Y',
+        //             'RQ_INN'                    => $companyInfo['inn'],
+        //             'RQ_ACCOUNTANT'             => $companyInfo['adress'],
+        //             'RQ_OGRN'                   => $companyInfo['ogrn'],
+        //             'RQ_COMPANY_FULL_NAME'      => $_POST['name'],
+        //             'RQ_DIRECTOR'               => $_POST['official_name'],
+        //         ];
+        //         $requisiteResult = $company->setRequisiteByCompanyId($companyId, $dataBank);
+        //     } catch (Exception $e) {
+        //         http_response_code($e->getCode() ?: 500);
+        //         echo json_encode([
+        //             'status' => 'error',
+        //             'code' => $e->getCode(),
+        //             'message' => $e->getMessage(),
+        //         ]);
+        //     }
+        // } else {
+        //     $companyInfo = $company->getRequisiteByCompanyId($checkCompany);
+        // }
 
-        $newDealData = [
-            'company_id' => $companyInfo['PRESET_ID'],
-            'type' => "SALE",
-            'type_rus' => $type,
-            'assigned' => '305',
-            'arrAssigned' => [],
-        ];
+        // $newDealData = [
+        //     'company_id' => $companyInfo['PRESET_ID'],
+        //     'type' => "SALE",
+        //     'type_rus' => $type,
+        //     'assigned' => '305',
+        //     'arrAssigned' => [],
+        // ];
 
-        $responseMaterialName = $this->normalize($decodedFile['material']['name']);
+        // $responseMaterialName = $this->normalize($decodedFile['material']['name']);
 
-        $materialsList = $material->getList();
+        // $materialsList = $material->getList();
 
-        $existMaterial = false;
-        $material_id = null;
+        // $existMaterial = false;
+        // $material_id = null;
 
-        $normalizedResponseName = $this->normalize($responseMaterialName);
-        foreach ($materialsList as $materialItem) {
-            if (!isset($materialItem['NAME'])) {
-                continue;
-            }
+        // $normalizedResponseName = $this->normalize($responseMaterialName);
+        // foreach ($materialsList as $materialItem) {
+        //     if (!isset($materialItem['NAME'])) {
+        //         continue;
+        //     }
 
-            $normalizedDbName = $this->normalize($materialItem['NAME']);
-            if ($normalizedResponseName === $normalizedDbName) {
-                $material_id = $materialItem['ID'];
-                $existMaterial = true;
-                break;
-            }
-        }
+        //     $normalizedDbName = $this->normalize($materialItem['NAME']);
+        //     if ($normalizedResponseName === $normalizedDbName) {
+        //         $material_id = $materialItem['ID'];
+        //         $existMaterial = true;
+        //         break;
+        //     }
+        // }
 
-        if (!$existMaterial) {
-            try {
-                $material_id = $material->add($responseMaterialName);
-            } catch (Exception $e) {
-                http_response_code($e->getCode() ?: 500);
-                echo json_encode([
-                    'status' => 'error',
-                    'code' => $e->getCode() ?: 500,
-                    'message' => $e->getMessage(),
-                ]);
-                exit;
-            }
-        }
+        // if (!$existMaterial) {
+        //     try {
+        //         $material_id = $material->add($responseMaterialName);
+        //     } catch (Exception $e) {
+        //         http_response_code($e->getCode() ?: 500);
+        //         echo json_encode([
+        //             'status' => 'error',
+        //             'code' => $e->getCode() ?: 500,
+        //             'message' => $e->getMessage(),
+        //         ]);
+        //         exit;
+        //     }
+        // }
 
-        try {
-            $regx = "/№(\d+)/";
-            $dealId = $request->create($newDealData);
-            $newDeal = $request->getDealById($dealId);
-            preg_match($regx, $newDeal['TITLE'], $match);
-            $number = $match[1] ?? 1;
-            $dataTz = [
-                'COMPANY_TITLE' => '"' . htmlspecialchars($decodedFile['organization']['name']) . '"', //TODO: надо убрать из таблицы это поле
-                'COMPANY_ID' => $companyId,
-                'TYPE_ID' => "'SALE'",
-                'CHECK_IP' => '0',
-                'order_type' => '1',
-                'REQUEST_TITLE' => "'{$newDeal['TITLE']}'",
-                'request_number' => $number,
-                'MATERIAL' => "'{$responseMaterialName}'",
-                'STAGE_ID' => "'NEW'"
-            ];
-            $resultAddTz = $request->addTz($dealId, $dataTz);
-        } catch (Exception $e) {
-            http_response_code($e->getCode() ?: 500);
-            echo json_encode([
-                'status' => 'error',
-                'code' => $e->getCode() ?: 500,
-                'message' => $e->getMessage(),
-            ]);
-            exit;
-        }
+        // try {
+        //     $regx = "/№(\d+)/";
+        //     $dealId = $request->create($newDealData);
+        //     $newDeal = $request->getDealById($dealId);
+        //     preg_match($regx, $newDeal['TITLE'], $match);
+        //     $number = $match[1] ?? 1;
+        //     $dataTz = [
+        //         'COMPANY_TITLE' => '"' . htmlspecialchars($decodedFile['organization']['name']) . '"', //TODO: надо убрать из таблицы это поле
+        //         'COMPANY_ID' => $companyId,
+        //         'TYPE_ID' => "'SALE'",
+        //         'CHECK_IP' => '0',
+        //         'order_type' => '1',
+        //         'REQUEST_TITLE' => "'{$newDeal['TITLE']}'",
+        //         'request_number' => $number,
+        //         'MATERIAL' => "'{$responseMaterialName}'",
+        //         'STAGE_ID' => "'NEW'"
+        //     ];
+        //     $resultAddTz = $request->addTz($dealId, $dataTz);
+        // } catch (Exception $e) {
+        //     http_response_code($e->getCode() ?: 500);
+        //     echo json_encode([
+        //         'status' => 'error',
+        //         'code' => $e->getCode() ?: 500,
+        //         'message' => $e->getMessage(),
+        //     ]);
+        //     exit;
+        // }
     }
 
     public function normalize($str)
