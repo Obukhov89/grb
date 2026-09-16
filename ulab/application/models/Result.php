@@ -292,10 +292,8 @@ class Result extends Model
             $protocols[$key]['file']['file'] = $files[0];
 
 
-
-
             // "Только выбранные пробы" (радио кнопка checked если выбрана и соответствует протоколу)
-            $protocols[$key]['selected_probe'] = $checked === $protocol['ID']  ? 'checked' : '';
+            $protocols[$key]['selected_probe'] = $checked === $protocol['ID'] ? 'checked' : '';
 
             // Отображение выбранного протокола и прикреплённых проб в "Таблице созданных протоколов" и "Таблице результатов испытаний"
             $protocols[$key]['table_green'] = $selected === $protocol['ID'] ? 'table-gradient-green' : '';
@@ -537,10 +535,10 @@ class Result extends Model
     }
 
     /**
-     * @deprecated
-     * записываем данные результатов испытаний
      * @param array $data
      * @return int
+     * @deprecated
+     * записываем данные результатов испытаний
      */
     public function addTrialResults(array $data): int
     {
@@ -550,11 +548,11 @@ class Result extends Model
     }
 
     /**
-     * @deprecated
-     * обновляем данные результатов испытаний
      * @param int $ugtp_id - id ulab_gost_to_probe
      * @param array $data
      * @return mixed
+     * @deprecated
+     * обновляем данные результатов испытаний
      */
     public function updateTrialResults(int $ugtp_id, array $data)
     {
@@ -571,11 +569,12 @@ class Result extends Model
      * @return array
      */
     public function materialGostList(
-        int $dealId,
+        int  $dealId,
         bool $isCheck = true,
         ?int $protocolId = null,
         ?int $selectedProtocol = null
-    ): array {
+    ): array
+    {
         $resultModel = new Result;
         $methodsModel = new Methods;
         $labModel = new Lab;
@@ -651,7 +650,6 @@ class Result extends Model
             // ОА (Если "Входящий диапазон" то "от - до")
             $row['range_ao'] = $row['um_definition_range_type'] == 1 ?
                 'от ' . ($row['um_definition_range_1'] ?? '-') . ' до ' . ($row['um_definition_range_2'] ?? '-') : ($row['um_definition_range_type'] == 2 ? 'до ' . ($row['um_definition_range_1'] ?? '-') . ' и от ' . ($row['um_definition_range_2'] ?? '-') : '');
-
 
 
             // "Выбранные пробы" (если к пробе привязан протокол и протокол не выбран ИЛИ
@@ -980,12 +978,11 @@ class Result extends Model
     }
 
 
-
     /**
-     * @deprecated
-     * получает данные материалов, методик и тех.условий
      * @param int $dealId
      * @return array
+     * @deprecated
+     * получает данные материалов, методик и тех.условий
      */
     public function materialGostDataByDealId(int $dealId): array
     {
@@ -1449,9 +1446,9 @@ class Result extends Model
     }
 
     /**
-     * @deprecated
      * @param int $dealId
      * @return array
+     * @deprecated
      */
     public function getCountTrialResults(int $dealId): array
     {
@@ -1743,7 +1740,6 @@ class Result extends Model
         $response['anchor_disabled'] = $ugtp['measuring_sheet']['scheme'] ? '' : 'icon-disabled';
 
 
-
         return $response;
     }
 
@@ -1792,7 +1788,6 @@ class Result extends Model
         }
 
         $response['anchor_disabled'] = $ugtp['measuring_sheet']['scheme'] ? '' : 'icon-disabled';
-
 
 
         return $response;
@@ -1927,6 +1922,11 @@ class Result extends Model
         ];
 
         $result = $this->DB->Insert('ulab_start_trials', $data);
+        //Ерболины доработки. Начало
+        $where = "where ugtp_id = " . $ugtpId;
+        $updArr = ['status' => "'COMPLETED'"];
+        $this->DB->Update('ready_results_response', $updArr, $where);
+        //Ерболины доработки. Конец
 
         if (empty(intval($result))) {
             $errors = ["Не удалось завершить испытание для методики {$anchor}"];
@@ -3024,6 +3024,11 @@ class Result extends Model
                 // Фактическое значение
                 $actual = $data['actual_value'][$umtrId][$ugtpId] ?? null;
                 $actualData = $resultModel->getActualData($methodData, $actual);
+//                Для Ерболиных доработок. Start
+                $where = 'where ugtp_id = ' . $ugtpId;
+                $actualArr = ['actual_value' => "'{$actual}'"];
+                $this->DB->Update('ready_results_response', $actualArr, $where);
+                // Для Ерболиных доработок. End
                 $unsert = $data['uncertainty_value'][$umtrId][$ugtpId] ?? null;
 
                 // Соответствие требованиям

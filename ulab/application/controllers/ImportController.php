@@ -2169,7 +2169,7 @@ class ImportController extends Controller
             'company_id' => $companyInfo['PRESET_ID'],
             'type' => "SALE",
             'type_rus' => $type,
-            'assigned' => '305',
+            'assigned' => '61',
             'arrAssigned' => [],
         ];
 
@@ -2211,6 +2211,7 @@ class ImportController extends Controller
         try {
             $regx = "/№(\d+)/";
             $dealId = $request->create($newDealData);
+            $import->updateDealResponse($dealId, $responseFile['id']);
             $newDeal = $request->getDealById($dealId);
             preg_match($regx, $newDeal['TITLE'], $match);
             $number = $match[1] ?? 1;

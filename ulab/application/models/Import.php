@@ -422,7 +422,7 @@ class Import extends Model
 
     public function getNewResponse()
     {
-        $sqlData = $this->DB->Query("select * from responses where status = 'new'");
+        $sqlData = $this->DB->Query("select * from responses where status = 'REGISTERED'");
 
         $result = [];
 
@@ -431,6 +431,15 @@ class Import extends Model
         }
 
         return $result;
+    }
+
+    public function updateDealResponse($id_deal, $id_response)
+    {
+        $where = 'where id = ' . $id_response;
+
+        $arrUpadate = ['id_deal' => "'{$id_deal}'"];
+
+        return $this->DB->Update('responses', $arrUpadate, $where);
     }
 
     public function updateStatusResponse($status, $id_response)
