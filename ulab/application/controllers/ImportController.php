@@ -2125,6 +2125,9 @@ class ImportController extends Controller
 
         $responseFile = $import->getNewResponse();
         $decodedFile = json_decode($responseFile['json_string'], true);
+        echo '<pre>';
+        print_r($decodedFile);
+        die;
 
         $companyInfo = [];
         $newDealData = [];
