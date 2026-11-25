@@ -352,6 +352,7 @@ class Requirement extends Model
     {
         $userModel = new User();
         $labModel = new Lab();
+        $permModel = new Permission();
 
         $where = "";
         $limit = "";
@@ -362,14 +363,22 @@ class Requirement extends Model
 
         $userData = $userModel->getUserData($_SESSION['SESS_AUTH']['USER_ID']);
         $labInfo = $labModel->getLabByUserId($userData['ID']);
+        $permissionInfo = $permModel->getUserPermission($_SESSION['SESS_AUTH']['USER_ID']);
         $joinHeadLab = "";
+
+        $isLaborant = false;
         if ($labInfo['HEAD_ID'] == $userData['ID'] && $labInfo['ID'] !== '4') {
+            $isLaborant = true;
             $lab_id = $labInfo['ID'];
             $joinHeadLab = "
                 INNER JOIN ulab_methods_lab lab
                     ON lab.method_id = gtp.new_method_id
                 AND lab.lab_id = {$lab_id}
                 ";
+        }
+
+        if ($permissionInfo['id'] == 6 || $permissionInfo['id'] == 4 || $permissionInfo['id'] == '4') {
+            $isLaborant = true;
         }
 
         if (!empty($filter)) {
@@ -408,11 +417,12 @@ class Requirement extends Model
 
         $data = $this->DB->Query(
             "SELECT 
-                        mtr.*, m.NAME as material_name, count(gtp.id) as count_methods, mg.name as material_group_name
+                        mtr.*, m.NAME as material_name, count(gtp.id) as count_methods, mg.name as material_group_name, dir.for_tester_name
                     FROM ulab_material_to_request as mtr
                     inner join MATERIALS as m ON m.ID = mtr.material_id
                     left join materials_groups as mg ON mtr.group = mg.id
                     left join ulab_gost_to_probe as gtp on gtp.material_to_request_id = mtr.id
+                    left join dop_info_requirement as dir on dir.ugtp_id = mtr.id
                     {$joinHeadLab}
                     WHERE mtr.deal_id = {$dealId} and {$where}
                     group by mtr.id
@@ -444,7 +454,11 @@ class Requirement extends Model
                 $row['cipher'] = "Не присвоен шифр #{$number}";
             }
 
-            $result[] = $row;
+            if ($isLaborant){
+                $row['material_name'] = $row['for_tester_name'];
+            }
+
+                $result[] = $row;
         }
 
         $result['recordsTotal'] = $dataTotal;

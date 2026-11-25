@@ -2028,6 +2028,10 @@ class DocumentGenerator extends Model
         $quarryArray = [];
         $needOneQuarry = true;
 
+//        echo '<pre>';
+//        print_r($probeResults);
+//        die;
+
         foreach ($probeResults as $item) {
             $material_probe[] = $item['material_name'] . ($item['name_for_protocol'] ? ' ' . $item['name_for_protocol'] . ' (' . $item['cipher'] . ')' : ' (' . $item['cipher'] . ')');
             $cipherArray[$item['material_name']][] = $item['cipher'];

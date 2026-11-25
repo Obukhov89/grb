@@ -2597,21 +2597,24 @@ class Methods extends Model
     }
 
     public function getUnitById($unit_id){
+        if ($unit_id == null || $unit_id == ''){
+            return false;
+        }
         return $this->DB->Query("select unit_rus from ulab_dimension where id = {$unit_id}")->Fetch()['unit_rus'];
     }
 
-    //	public function handleFormSubmission($data)
-    //	{
-    //		$values = [];
-    //		foreach ($data as $item) {
-    //			$values[$item['name']] = $item['value'];
-    //		}
-    //
-    //		$output = '';
-    //		foreach ($values as $key => $value) {
-    //			$output .= "$key: $value<br>";
-    //		}
-    //
-    //		echo $output;
-    //	}
+//    	public function handleFormSubmission($data)
+//    	{
+//    		$values = [];
+//    		foreach ($data as $item) {
+//    			$values[$item['name']] = $item['value'];
+//    		}
+//
+//    		$output = '';
+//    		foreach ($values as $key => $value) {
+//    			$output .= "$key: $value<br>";
+//    		}
+//
+//    		echo $output;
+//    	}
 }

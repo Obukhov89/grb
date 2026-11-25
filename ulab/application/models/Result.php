@@ -3582,6 +3582,7 @@ class Result extends Model
 
     public function updateUnitForUgtp($data)
     {
+
         $where = 'where id = ' . (int)$data['ugtp_id'];
         $arrUpdate = ['changed_unit_id' => (int)$data['unit_id']];
 
