@@ -2125,9 +2125,7 @@ class ImportController extends Controller
 
         $responseFile = $import->getNewResponse();
         $decodedFile = json_decode($responseFile['json_string'], true);
-        echo '<pre>';
-        print_r($decodedFile);
-        die;
+
 
         $companyInfo = [];
         $newDealData = [];
@@ -2230,7 +2228,7 @@ class ImportController extends Controller
                 'STAGE_ID' => "'NEW'"
             ];
             $resultAddTz = $request->addTz($dealId, $dataTz);
-            $import->updateStatusResponse('checked', $responseFile['id']);
+            $import->updateStatusResponse('CHECKED', $responseFile['id']);
         } catch (Exception $e) {
             http_response_code($e->getCode() ?: 500);
             echo json_encode([
