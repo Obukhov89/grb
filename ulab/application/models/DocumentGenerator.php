@@ -16,8 +16,6 @@ use Mpdf\Mpdf as MpdfLib;
 use \Bitrix\Main\Loader;
 
 
-
-
 class DocumentGenerator extends Model
 {
     // ширина документа в твипах
@@ -1085,9 +1083,9 @@ class DocumentGenerator extends Model
 
         $resInv = $this->DB->Query("SELECT * FROM `INVOICE` WHERE `TZ_ID`=" . $TZ_ID)->Fetch();
 
-        $nember_account_1c = (!empty($resInv['ID']) ?  $invNum : '');
+        $nember_account_1c = (!empty($resInv['ID']) ? $invNum : '');
 
-        $date_account_1c = (!empty($resInv['DATE']) ?  date("d.m.Y", strtotime($resInv['DATE'])) : '');
+        $date_account_1c = (!empty($resInv['DATE']) ? date("d.m.Y", strtotime($resInv['DATE'])) : '');
 
         $arr_data_1c = [
             "fl" => 0,
@@ -2331,8 +2329,10 @@ class DocumentGenerator extends Model
         $needSmaller = false;
         $tableZern = [];
         $tableResults = [];
+        $ugtp_id = '';
 
         foreach ($probeResults as $k => $val) {
+            $ugtp_id = $val['ugtp_id'];
             $object = $val['material_name'] . ' ' . $val['name_for_protocol'] . ' (' . $val['cipher'] . ')';
             if ($protocolID == 6179) {
                 $object = $val['name_for_protocol'] . ' (' . $val['cipher'] . ')';
@@ -2368,7 +2368,7 @@ class DocumentGenerator extends Model
                     json_decode($val['measuring_sheet'][$key], true) : json_decode($resultValue['measuring_sheet'], true);
 
                 // Если в ТУ "Текст нормативного значения по ГОСТу" выводиться в протокол, то берем нормативное значение "Текст нормативного значения по ГОСТу"
-                if (/*$protocol['DEAL_ID'] >= DEAL_NEW_RESULT && */empty($condition['is_manual']) && !empty($condition['is_output'])) {
+                if (/*$protocol['DEAL_ID'] >= DEAL_NEW_RESULT && */ empty($condition['is_manual']) && !empty($condition['is_output'])) {
                     $normval = $condition['norm_comment'];
                 } else {
                     $normativeValue = !empty($resultValue['normative_value']) ? trim(htmlspecialchars_decode($resultValue['normative_value'])) : '-';
@@ -2564,20 +2564,20 @@ class DocumentGenerator extends Model
                             $zern = $materialModel->getSieveAndNorm($measuringSheet['zern']);
                             $table = [
                                 'id' => $k,
-                                'name_table'      => '${table_zern}',
-                                'num_table'       => 2,
-                                'a'               => [],
-                                'p'               => [],
-                                'norm'            => [],
-                                'title'           => [],
-                                'name'            => $zern['NAME'],
-                                'a_in_protocol'   => $measuringSheet['a_in_protocol'],
-                                'p_in_protocol'   => $measuringSheet['p_in_protocol'],
+                                'name_table' => '${table_zern}',
+                                'num_table' => 2,
+                                'a' => [],
+                                'p' => [],
+                                'norm' => [],
+                                'title' => [],
+                                'name' => $zern['NAME'],
+                                'a_in_protocol' => $measuringSheet['a_in_protocol'],
+                                'p_in_protocol' => $measuringSheet['p_in_protocol'],
                                 'req_in_protocol' => $measuringSheet['req_in_protocol'],
-                                'initial_mass'    => $measuringSheet['initial_mass'],
-                                'name_material'   => $object,
-                                'cipher'          => $materialInfo['cipher'],
-                                'method'          => [
+                                'initial_mass' => $measuringSheet['initial_mass'],
+                                'name_material' => $object,
+                                'cipher' => $materialInfo['cipher'],
+                                'method' => [
                                     'view' => $methodInfo['view_gost_for_protocol'],
                                     'name' => $methodInfo['mp_name'],
                                     'unit' => $methodInfo['unit_rus']
@@ -2587,9 +2587,9 @@ class DocumentGenerator extends Model
                                 if ($measuringSheet['p063'] != '' && in_array($key, [0, 1])) {
                                     continue;
                                 }
-                                $table['a'][]     = str_replace('.', ',', $measuringSheet['a'][$key]);
-                                $table['p'][]     = str_replace('.', ',', $measuringSheet['p'][$key]);
-                                $table['norm'][]  = $measuringSheet['norm'][$key];
+                                $table['a'][] = str_replace('.', ',', $measuringSheet['a'][$key]);
+                                $table['p'][] = str_replace('.', ',', $measuringSheet['p'][$key]);
+                                $table['norm'][] = $measuringSheet['norm'][$key];
                                 $table['title'][] = $measuringSheet['title'][$key];
                             }
                         }
@@ -2653,8 +2653,7 @@ class DocumentGenerator extends Model
                                     'ugtp_desc2' => $ugtpDesc2
                                 ];
                             }
-                        }
-                        // Данные для отдельной таблицы с единичными значениями, если отмечен checkbox "Выводить единичные значения в протокол?"
+                        } // Данные для отдельной таблицы с единичными значениями, если отмечен checkbox "Выводить единичные значения в протокол?"
                         else if ($measuringSheet['is_single_values']) {
                             $tableData['sred']['name_table'] = '${table_sred}';
 
@@ -2807,23 +2806,23 @@ class DocumentGenerator extends Model
                         $deformationValues = $measuringSheet['deformation_values'];
                         $materialInfo = $gostModel->getMaterialByUgtpId($measuringSheet['ugtp_id']);
                         $table = [
-                            'id'              => $k,
-                            'name_table'      => '${table_deformation}',
-                            'Object'          => $object,
-                            'Specification'   => $method['name'],
+                            'id' => $k,
+                            'name_table' => '${table_deformation}',
+                            'Object' => $object,
+                            'Specification' => $method['name'],
                             'SpecificationTU' => !empty($condition['measured_properties_name']) ? $condition['measured_properties_name'] : '-',
-                            'Ed'              => $method['unit_fsa_id'] == 804 ? '-' : $method['unit_rus'],
-                            'Normdoc'         => !empty($condition['reg_doc'])
+                            'Ed' => $method['unit_fsa_id'] == 804 ? '-' : $method['unit_rus'],
+                            'Normdoc' => !empty($condition['reg_doc'])
                                 ? $condition['reg_doc']
                                 . (!empty($condition['year']) ? '-' . $condition['year'] : '')
                                 . (!empty($condition['clause']) ? ' ' . $condition['clause'] : '')
                                 : '-',
-                            'Normval'         => $normval,
-                            'Normdocmet'      => $method['view_gost_for_protocol'],
-                            'value'           => [],
-                            'difference'      => [],
-                            'com'             => $measuringSheet['com'] ?? '',
-                            'cipher'             => $materialInfo['cipher'] ?? '',
+                            'Normval' => $normval,
+                            'Normdocmet' => $method['view_gost_for_protocol'],
+                            'value' => [],
+                            'difference' => [],
+                            'com' => $measuringSheet['com'] ?? '',
+                            'cipher' => $materialInfo['cipher'] ?? '',
                         ];
 
                         for ($i = 1; $i <= 11; $i++) {
@@ -2841,39 +2840,39 @@ class DocumentGenerator extends Model
                             $zern = $materialModel->getSieveAndNorm($measuringSheet['zern']);
                             $table = [
                                 'id' => $k,
-                                'name_table'      => '${table_zern}',
-                                'type'            => 'asphalt',
-                                'num_table'       => 2,
-                                'fp'              => [],
-                                'a'               => [],
-                                'p'               => [],
-                                'req'             => [],
-                                'norm'            => [],
-                                'title'           => [],
-                                'name'            => $zern['NAME'],
-                                'a_in_protocol'   => $measuringSheet['a_in_protocol'],
-                                'p_in_protocol'   => $measuringSheet['p_in_protocol'],
-                                'fp_in_protocol'   => $measuringSheet['fp_in_protocol'],
+                                'name_table' => '${table_zern}',
+                                'type' => 'asphalt',
+                                'num_table' => 2,
+                                'fp' => [],
+                                'a' => [],
+                                'p' => [],
+                                'req' => [],
+                                'norm' => [],
+                                'title' => [],
+                                'name' => $zern['NAME'],
+                                'a_in_protocol' => $measuringSheet['a_in_protocol'],
+                                'p_in_protocol' => $measuringSheet['p_in_protocol'],
+                                'fp_in_protocol' => $measuringSheet['fp_in_protocol'],
                                 'recept_in_protocol' => $measuringSheet['recept_in_protocol'],
-                                'r'                => [],
+                                'r' => [],
                                 'req_in_protocol' => $measuringSheet['req_in_protocol'],
-                                'initial_mass'    => $measuringSheet['initial_mass'],
-                                'name_material'   => $materialInfo['NAME'],
-                                'group_material'   => $materialInfo['group_name'],
-                                'cipher'          => $materialInfo['cipher'],
-                                'method'          => [
+                                'initial_mass' => $measuringSheet['initial_mass'],
+                                'name_material' => $materialInfo['NAME'],
+                                'group_material' => $materialInfo['group_name'],
+                                'cipher' => $materialInfo['cipher'],
+                                'method' => [
                                     'view' => $methodInfo['view_gost_for_protocol'],
                                     'name' => $methodInfo['mp_name'],
                                     'unit' => $methodInfo['unit_rus']
                                 ],
                             ];
                             foreach ($measuringSheet['in_protocol'] as $key) {
-                                $table['fp'][]     = str_replace('.', ',', $measuringSheet['fp'][$key]);
-                                $table['a'][]     = str_replace('.', ',', $measuringSheet['a'][$key]);
-                                $table['p'][]     = str_replace('.', ',', $measuringSheet['p'][$key]);
-                                $table['req'][]     = str_replace('.', ',', $measuringSheet['norm'][$key]);
-                                $table['r'][]     = str_replace('.', ',', $measuringSheet['r'][$key]);
-                                $table['norm'][]  = $measuringSheet['norm'][$key];
+                                $table['fp'][] = str_replace('.', ',', $measuringSheet['fp'][$key]);
+                                $table['a'][] = str_replace('.', ',', $measuringSheet['a'][$key]);
+                                $table['p'][] = str_replace('.', ',', $measuringSheet['p'][$key]);
+                                $table['req'][] = str_replace('.', ',', $measuringSheet['norm'][$key]);
+                                $table['r'][] = str_replace('.', ',', $measuringSheet['r'][$key]);
+                                $table['norm'][] = $measuringSheet['norm'][$key];
                                 $table['title'][] = $measuringSheet['title'][$key];
                             }
                             //                            $tableZern['name_table'] = '${table_zern}';
@@ -2906,7 +2905,7 @@ class DocumentGenerator extends Model
                     } elseif (in_array($measuringSheet['type'], ['concrete_strength_17624_7', 'actual_class_18105_8_4_1'])) {
                         // Проверяем, выбрана ли расчетная документация
                         // (для фактического класса бетона может быть выбрана прочность бетона)
-                        $hasDesignCalculation  = !empty($measuringSheet['design_calculation']);
+                        $hasDesignCalculation = !empty($measuringSheet['design_calculation']);
                         if ($hasDesignCalculation) {
                             $measuringSheet = $requirementModel->getGostToProbe($measuringSheet['design_calculation'])['measuring_sheet'];
                         }
@@ -3139,7 +3138,7 @@ class DocumentGenerator extends Model
 
         //        $this->pre($protocolInformation['dopInfo1']);
 
-        $this->createProtocolDocument($protocolInformation, $verifyArr, $oborudData, $results, $tableData, $tableZern, $frost, $deformation, $createProtocolUserStr, $createNormProtocolUserStr, $tableResults);
+        $this->createProtocolDocument($protocolInformation, $verifyArr, $oborudData, $results, $tableData, $tableZern, $frost, $deformation, $createProtocolUserStr, $createNormProtocolUserStr, $tableResults, $ugtp_id);
 
         //Добавляем историю
         $date = date('Y-m-d H:i:s');
@@ -3167,7 +3166,7 @@ class DocumentGenerator extends Model
      * @param $tableZern
      * @param $frost
      */
-    public function createProtocolDocument($protocolInformation, $varify, $oborud, $results, $tableData = [], $tableZern = [], $frost = [], $deformation = [], $createProtocolUserStr, $createNormProtocolUserStr, $tableResults)
+    public function createProtocolDocument($protocolInformation, $varify, $oborud, $results, $tableData = [], $tableZern = [], $frost = [], $deformation = [], $createProtocolUserStr, $createNormProtocolUserStr, $tableResults, $ugtp_id = 0)
     {
         //$this->pre($tableResults);
         //        $this->pre($results, false);
@@ -3272,6 +3271,8 @@ class DocumentGenerator extends Model
             $template_doc = $_SERVER["DOCUMENT_ROOT"] . '/ProtocolStandartNk2ECP.docx';
         } elseif ($protocolInformation['protocol_type'] == 62) {
             $template_doc = $_SERVER["DOCUMENT_ROOT"] . '/grb_ilac.docx';
+        } elseif ($protocolInformation['protocol_type'] == 63) {
+            $template_doc = $_SERVER["DOCUMENT_ROOT"] . '/protocol_erbol.docx';
         } else {
             // стандартный шаблон
             $template_doc = $_SERVER["DOCUMENT_ROOT"] . '/ProtocolStandart1.docx';
@@ -3900,7 +3901,7 @@ class DocumentGenerator extends Model
                     if ($tableRes['id'] != $curId) {
                         $curId = $tableRes['id'];
                         if (in_array($protocolInformation['protocol_type'], [3, 5, 60])) {
-                            $protocolInformation['Description'] = preg_replace('~<w:(?:br|tab)\s*/>~iu', '',  $protocolInformation['Description']);
+                            $protocolInformation['Description'] = preg_replace('~<w:(?:br|tab)\s*/>~iu', '', $protocolInformation['Description']);
                             $protocolInformation['Description'] = str_replace(["\r\n", "\n", "\r", "\t", "<w:br/>"], '', $protocolInformation['Description']);
                             $protocolInformation['Description'] = preg_replace('~<w:i\b[^>]*/>~iu', '', $protocolInformation['Description']);
                             $protocolInformation['Description'] = preg_replace('~<w:rPr\b[^>]*>.*?</w:rPr>~isu', '', $protocolInformation['Description']);
@@ -4090,9 +4091,9 @@ class DocumentGenerator extends Model
                             $prevWasEmpty = false;
 
                             $cell->addText($lineTrim, ['size' => 10], [
-                                'align'       => 'both',
+                                'align' => 'both',
                                 'spaceBefore' => $firstPrinted ? 5 : 0,
-                                'spaceAfter'  => 0,
+                                'spaceAfter' => 0,
                             ]);
 
                             $firstPrinted = false;
@@ -4300,7 +4301,6 @@ class DocumentGenerator extends Model
         //		$this->pre($gradationRepl);
         // Расчуёт среднего значения с единичными значениями для стандартного протокола
         // (Данные для отдельной таблицы с единичными значениями, если отмечен checkbox "Выводить единичные значения в протокол?" и Тип протокола не упрощённый)
-
 
 
         if (!empty($tableData['sred_only']) && !$protocolShort) {
@@ -4519,7 +4519,7 @@ class DocumentGenerator extends Model
                 }
                 //$table_sred->addCell(null, $cellAllCentered)->addText($tableRes['Normdocmet'], array('size' => 10), $cellAllCentered);
                 $table_sred->addCell(null, $cellAllCentered)->addText($tableRes['SingleValues'], array('size' => 10), $cellAllCentered);
-                $table_sred->addCell(null, $cellAllCentered)->addText($tableRes['Values']  . $additionalTopIndex, array('size' => 10), $cellAllCentered);
+                $table_sred->addCell(null, $cellAllCentered)->addText($tableRes['Values'] . $additionalTopIndex, array('size' => 10), $cellAllCentered);
                 if ($results['no_compliance'] == 0) {
                     $table_sred->addCell(null, $cellAllCentered)->addText($tableRes['Result'], array('size' => 10), $cellAllCentered);
                 }
@@ -4883,9 +4883,9 @@ class DocumentGenerator extends Model
                 $topIndexNumber = 0;
                 $prevCol = [
                     'Specification' => null, // 1 столбец
-                    'Ed'            => null, // 2 столбец
-                    'Normdoc'       => null, // 3 столбец
-                    'Normdocmet'    => null, // 6 столбец
+                    'Ed' => null, // 2 столбец
+                    'Normdoc' => null, // 3 столбец
+                    'Normdocmet' => null, // 6 столбец
                 ];
                 foreach ($results as $key => $tableRes) {
                     if ($key === 'count' || $key === 'name_table' || $key === 'no_compliance') {
@@ -4910,15 +4910,15 @@ class DocumentGenerator extends Model
                     }
                     $tableRes['SingleValues2'] = str_replace(';', "\n<w:br/>", $tableRes['SingleValues2']) . "\n<w:br/>";
                     $table_result->addRow();
-                    $sameSpec   = ($tableRes['Specification'] === $prevCol['Specification']);
-                    $sameEd     = ($tableRes['Ed']            === $prevCol['Ed']);
-                    $sameNormdoc = ($tableRes['Normdoc']       === $prevCol['Normdoc']);
-                    $sameMethod = ($tableRes['Normdocmet']    === $prevCol['Normdocmet']);
+                    $sameSpec = ($tableRes['Specification'] === $prevCol['Specification']);
+                    $sameEd = ($tableRes['Ed'] === $prevCol['Ed']);
+                    $sameNormdoc = ($tableRes['Normdoc'] === $prevCol['Normdoc']);
+                    $sameMethod = ($tableRes['Normdocmet'] === $prevCol['Normdocmet']);
 
-                    $styleSpec   = array_merge($cellAllCentered, ['vMerge' => $sameSpec    ? 'continue' : 'restart']);
-                    $styleEd     = array_merge($cellAllCentered, ['vMerge' => $sameEd      ? 'continue' : 'restart']);
+                    $styleSpec = array_merge($cellAllCentered, ['vMerge' => $sameSpec ? 'continue' : 'restart']);
+                    $styleEd = array_merge($cellAllCentered, ['vMerge' => $sameEd ? 'continue' : 'restart']);
                     $styleNormdoc = array_merge($cellAllCentered, ['vMerge' => $sameNormdoc ? 'continue' : 'restart']);
-                    $styleMethod = array_merge($cellAllCentered, ['vMerge' => $sameMethod  ? 'continue' : 'restart']);
+                    $styleMethod = array_merge($cellAllCentered, ['vMerge' => $sameMethod ? 'continue' : 'restart']);
 
                     // 1) Specification (группируем независимо)
                     $cell = $table_result->addCell(null, $styleSpec);
@@ -4966,9 +4966,9 @@ class DocumentGenerator extends Model
 
                     // обновляем "предыдущее" по каждому столбцу
                     $prevCol['Specification'] = $tableRes['Specification'];
-                    $prevCol['Ed']            = $tableRes['Ed'];
-                    $prevCol['Normdoc']       = $tableRes['Normdoc'];
-                    $prevCol['Normdocmet']    = $tableRes['Normdocmet'];
+                    $prevCol['Ed'] = $tableRes['Ed'];
+                    $prevCol['Normdoc'] = $tableRes['Normdoc'];
+                    $prevCol['Normdocmet'] = $tableRes['Normdocmet'];
                     //                    $table_result->addCell(null, $cellAllCentered)->addText($tableRes['Specification'], $FontStyle, $paragraphStyle);
                     //                    $table_result->addCell(null, $cellAllCentered)->addText($tableRes['Ed'], $FontStyle, $paragraphStyle);
                     ////					if ($results['no_compliance'] == 0) {
@@ -5569,7 +5569,7 @@ class DocumentGenerator extends Model
                 }
             }
             $tableAllResult = [];
-            $complexQueue   = [];
+            $complexQueue = [];
 
             $zernByCipher = [];
             foreach ($tableAllZern as $i => $zMeta) {
@@ -5583,15 +5583,15 @@ class DocumentGenerator extends Model
             foreach ($cipherOrder as $i => $cipher) {
 
                 $zernPlaceholder = $tableAllZern[$i]['name_table'] ?? '${table_zern}';
-                $zernMacro       = preg_replace('/^\$\{|\}$/', '', $zernPlaceholder);
+                $zernMacro = preg_replace('/^\$\{|\}$/', '', $zernPlaceholder);
 
                 $zernTable = $zernByCipher[$cipher] ?? null;
 
                 if ($zernTable) {
                     $tableAllResult[] = [
-                        'type'      => 'zern',
+                        'type' => 'zern',
                         'name_table' => $zernPlaceholder,
-                        'zern_i'    => $i,
+                        'zern_i' => $i,
                     ];
                     $complexQueue[] = [
                         'macro' => $zernMacro,
@@ -5601,9 +5601,9 @@ class DocumentGenerator extends Model
 
                 if (isset($table_result[$cipher])) {
                     $tableAllResult[] = [
-                        'type'       => 'result',
+                        'type' => 'result',
                         'name_table' => '${table_result}',
-                        'cipher'     => $cipher,
+                        'cipher' => $cipher,
                     ];
                     $complexQueue[] = [
                         'macro' => 'table_result',
@@ -5621,10 +5621,6 @@ class DocumentGenerator extends Model
             $table_result->addCell(3000)->addText('НД НА МЕТОДИКУ ИССЛЕДОВАНИЙ', $FontStyle, $cellAllCentered);
             $table_result->addCell(3700)->addText('РЕЗУЛЬТАТЫ ИСПЫТАНИЙ', $FontStyle, $cellAllCentered);
 
-            // echo '<pre>';
-
-            // print_r($results);
-            // die;
             foreach ($results as $key => $item) {
 
                 if (!is_numeric($key)) {
@@ -5642,6 +5638,36 @@ class DocumentGenerator extends Model
                 // Колонка 2: Шифр нормативного документа
                 $normdoc = $item['Values'] ?? '-';
                 $table_result->addCell(3700)->addText($normdoc, $FontStyle, $cellAllCentered);
+            }
+        } elseif ($protocolInformation['protocol_type'] == 63) {
+            $section = $phpWord->addSection();
+            $table_result = $section->addTable($styleTable);
+
+            $table_result->addRow();
+            $table_result->addCell(2050)->addText('Шифр пробы', $FontStyle, $cellAllCentered);
+            $table_result->addCell(2050)->addText('Метод', $FontStyle, $cellAllCentered);
+            $table_result->addCell(2050)->addText('Единица измерения', $FontStyle, $cellAllCentered);
+            $table_result->addCell(2050)->addText('ГОСТ', $FontStyle, $cellAllCentered);
+            $table_result->addCell(1500)->addText('Результат', $FontStyle, $cellAllCentered);
+
+            foreach ($results as $key => $item) {
+                if (!is_numeric($key)) {
+                    continue;
+                }
+                $table_result->addRow();
+                // Колонка 1: Наименование показателя, ед. изм.
+                $table_result->addCell(2050)->addText($item['cipher'], $FontStyle, $cellAllCentered);
+
+                // Колонка 2: Шифр нормативного документа
+                $normdoc = $item['Specification'] ?? '-';
+                $table_result->addCell(2050)->addText($normdoc, $FontStyle, $cellAllCentered);
+                // Колонка 2: Шифр нормативного документа
+                $normdoc = $item['Ed'] ?? '-';
+                $table_result->addCell(2050)->addText($normdoc, $FontStyle, $cellAllCentered);
+                $normdoc = $item['Normdocmet'] ?? '-';
+                $table_result->addCell(2050)->addText($normdoc, $FontStyle, $cellAllCentered);
+                $normdoc = $item['Values'] ?? '-';
+                $table_result->addCell(1500)->addText($normdoc, $FontStyle, $cellAllCentered);
             }
         } else {
             $section = $phpWord->addSection();
@@ -6133,7 +6159,7 @@ class DocumentGenerator extends Model
         if (in_array($protocolInformation['protocol_type'], [3, 4, 5, 60])) {
             if (in_array($protocolInformation['protocol_type'], [3, 5, 60])) {
                 $table_information->addRow($rowHeight);
-                $protocolInformation['Description'] = preg_replace('~<w:(?:br|tab)\s*/>~iu', '',  $protocolInformation['Description']);
+                $protocolInformation['Description'] = preg_replace('~<w:(?:br|tab)\s*/>~iu', '', $protocolInformation['Description']);
                 $protocolInformation['Description'] = str_replace(["\r\n", "\n", "\r", "\t", "<w:br/>"], '', $protocolInformation['Description']);
                 $protocolInformation['Description'] = preg_replace('~<w:i\b[^>]*/>~iu', '', $protocolInformation['Description']);
                 $protocolInformation['Description'] = preg_replace('~<w:rPr\b[^>]*>.*?</w:rPr>~isu', '', $protocolInformation['Description']);
@@ -6194,7 +6220,7 @@ class DocumentGenerator extends Model
         $table_information_short->addRow();
         if (
             $protocolInformation['protocol_type'] !== '55' && $protocolInformation['protocol_type'] !== '56'
-            && $protocolInformation['protocol_type'] !== '57'  && $protocolInformation['protocol_type'] !== '58'
+            && $protocolInformation['protocol_type'] !== '57' && $protocolInformation['protocol_type'] !== '58'
         ) {
             $table_information_short->addCell(4540, array('valign' => 'center'))->addText('Заказчик', $FontStyle, $paragraphStyleTableInfo);
         } else {
@@ -6204,7 +6230,7 @@ class DocumentGenerator extends Model
 
         if (
             $protocolInformation['protocol_type'] !== '55' && $protocolInformation['protocol_type'] !== '56'
-            && $protocolInformation['protocol_type'] !== '57'  && $protocolInformation['protocol_type'] !== '58'
+            && $protocolInformation['protocol_type'] !== '57' && $protocolInformation['protocol_type'] !== '58'
         ) {
             $table_information_short->addRow();
             $table_information_short->addCell(4540, array('valign' => 'center'))->addText('Адрес Заказчика юридический/фактический*', $FontStyle, $paragraphStyleTableInfo);
@@ -6214,7 +6240,7 @@ class DocumentGenerator extends Model
         $table_information_short->addRow();
         if (
             $protocolInformation['protocol_type'] !== '55' && $protocolInformation['protocol_type'] !== '56'
-            && $protocolInformation['protocol_type'] !== '57'  && $protocolInformation['protocol_type'] !== '58'
+            && $protocolInformation['protocol_type'] !== '57' && $protocolInformation['protocol_type'] !== '58'
         ) {
             $table_information_short->addCell(4540, array('valign' => 'center'))->addText('ИНН/ОГРН', $FontStyle, $paragraphStyleTableInfo);
         } else {
@@ -6348,6 +6374,7 @@ class DocumentGenerator extends Model
         $template->setValues($protocolInformation);
 
         $template->saveAs($pathDocCurdate);
+        $this->saveStringBase64($pathDocCurdate, $ugtp_id);
 
         $templateTmp = new \PhpOffice\PhpWord\TemplateProcessor($pathDocCurdate);
 
@@ -6364,7 +6391,6 @@ class DocumentGenerator extends Model
 
             $this->addQrCode($qrPath, $pathDocCurdate);
         }
-
 
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document');
@@ -7264,7 +7290,6 @@ class DocumentGenerator extends Model
         $outputPath = "archive_{$type}/" . $info['id'] . "/";
 
 
-
         $fullPathDocx = $_SERVER['DOCUMENT_ROOT'] . '/protocol_generator/' . $interimPath;
         $fullPathPDF = $_SERVER['DOCUMENT_ROOT'] . '/protocol_generator/' . $outputPath;
 
@@ -7978,7 +8003,7 @@ class DocumentGenerator extends Model
         if (!empty($_POST['lab'])) {
             $filter['search']['lab'] = $_POST['lab'];
         }
-        $filter['order']['by']  = 'gost_id';
+        $filter['order']['by'] = 'gost_id';
         $filter['order']['dir'] = 'ASC';
 
         $data = $methodModel->getJournalList($filter);
@@ -8060,7 +8085,6 @@ class DocumentGenerator extends Model
             'ru' => "Упд_{$actNum}_{$currentDateTime}",
             'en' => "UPD_{$actNum}_{$currentDateTime}"
         ];
-
 
 
         //Данные документа
@@ -8314,5 +8338,45 @@ class DocumentGenerator extends Model
         //        $this->pre($requests);
         $serializedData = $this->DB->ForSql(serialize($requests));
         $this->DB->Query("UPDATE `REQUESTS_FOR_1C` SET `REQ` = '{$serializedData}' WHERE `ID` = 1");
+    }
+
+    private function saveStringBase64($protocolPath, $ugtp_id){
+        $directory = dirname($protocolPath);
+
+        $pdfName = pathinfo($protocolPath, PATHINFO_FILENAME) . '.pdf';
+        $pdfPath = $directory . '/' . $pdfName;
+
+// Конвертация DOCX в PDF
+        $command = "libreoffice --headless --convert-to pdf --outdir "
+            . escapeshellarg($directory) . " "
+            . escapeshellarg($protocolPath);
+
+        exec($command, $output, $returnCode);
+
+        if ($returnCode !== 0 || !file_exists($pdfPath)) {
+            throw new Exception('Ошибка конвертации DOCX в PDF');
+        }
+
+// Читаем PDF
+        $pdfContent = file_get_contents($pdfPath);
+
+        if ($pdfContent === false) {
+            throw new Exception('Не удалось прочитать PDF');
+        }
+
+// Кодируем в Base64
+        $pdfBase64 = base64_encode($pdfContent);
+
+// Название протокола
+        $protocolName = $pdfName;
+
+        $where = 'where ugtp_id = '. $ugtp_id;
+
+        $updateArr = [
+            'name_protocol' => "'{$protocolName}'",
+            'base_64_string' => "'{$pdfBase64}'"
+        ];
+
+        $this->DB->Update('ready_results_response', $updateArr, $where);
     }
 }

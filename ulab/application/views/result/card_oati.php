@@ -847,6 +847,7 @@
                                 <option value="58">Упрощенный ОСК-2 (ЭЦП)</option>
                                 <option value="2" <?= $_SESSION['SESS_AUTH']['USER_ID'] == 61 ? '' : 'class="d-none"' ?>>Тестовый! Не нажимать</option> -->
                                 <option value="62">Протокол ILAC</option>
+                                <option value="63">Протокол. Выставка</option>
                             </select>
                         </div>
                     </div>
