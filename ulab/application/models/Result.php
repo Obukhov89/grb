@@ -1924,7 +1924,8 @@ class Result extends Model
         $result = $this->DB->Insert('ulab_start_trials', $data);
         //Ерболины доработки. Начало
         $where = "where ugtp_id = " . $ugtpId;
-        $updArr = ['status' => "'COMPLETED'"];
+        $uuid = $this->generateUuidV4();
+        $updArr = ['status' => "'COMPLETED'", 'response_id' => "'{$uuid}'"];
         $this->DB->Update('ready_results_response', $updArr, $where);
         //Ерболины доработки. Конец
 
@@ -1938,6 +1939,14 @@ class Result extends Model
             'errors' => $errors,
             'data' => '',
         ];
+    }
+
+    public function generateUuidV4(): string
+    {
+        $data = random_bytes(16);
+        $data[6] = chr(ord($data[6]) & 0x0f | 0x40); // версия 4
+        $data[8] = chr(ord($data[8]) & 0x3f | 0x80); // вариант RFC 4122
+        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
     }
 
     /**
