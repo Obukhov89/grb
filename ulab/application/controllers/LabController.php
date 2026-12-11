@@ -597,16 +597,15 @@ class LabController extends Controller
         echo json_encode($response, JSON_UNESCAPED_UNICODE);
     }
 
-    public function getLabList()
+    public function getLabListAjax()
 	{
-		$result = [];
-		$res = $this->DB->Query("SELECT * FROM ba_laba");
+        global $APPLICATION;
 
-		while ($row = $res->Fetch()) {
-			$result[] = $row;
-		}
+        $APPLICATION->RestartBuffer();
+        $labModel = $this->model('Lab');
+        $res = $labModel->getList();
 
-		return $result;
+        echo json_encode($res);
 	}
 
 	public function getListAlt($id_bitrix = true, $is_short = false): array

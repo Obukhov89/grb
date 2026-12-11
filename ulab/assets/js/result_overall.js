@@ -245,21 +245,21 @@ $(function ($) {
                     return `<i class="fa-regular fa-circle icon-big" title="Не начато"></i>`
                 }
             },
-            {
-                data: 'li',
-                orderable: false,
-                className: 'text-center',
-                render: function (data, type, item) {
-                    if (item.measurement.id === undefined || currUserId != item.assigned_id) {
-                        return `<button type="button" class="btn bg-transparent border-0 mt-0 p-0 measurement-sheet disabled" title="Лист измерения">
-                                    <i class="fa-solid fa-calculator font-size-35"></i>
-                                </button>`
-                    }
-                    return `<button type="button" class="btn bg-transparent border-0 mt-0 p-0 measurement-sheet" data-measurement="${item.measurement.id}" data-ugtp="${item.ugtp_id}" data-method="${item.method_id}" title="Лист измерения">
-                                <i class="fa-solid fa-calculator font-size-35"></i>
-                            </button>`
-                }
-            },
+            // {
+            //     data: 'li',
+            //     orderable: false,
+            //     className: 'text-center',
+            //     render: function (data, type, item) {
+            //         if (item.measurement.id === undefined || currUserId != item.assigned_id) {
+            //             return `<button type="button" class="btn bg-transparent border-0 mt-0 p-0 measurement-sheet disabled" title="Лист измерения">
+            //                         <i class="fa-solid fa-calculator font-size-35"></i>
+            //                     </button>`
+            //         }
+            //         return `<button type="button" class="btn bg-transparent border-0 mt-0 p-0 measurement-sheet" data-measurement="${item.measurement.id}" data-ugtp="${item.ugtp_id}" data-method="${item.method_id}" title="Лист измерения">
+            //                     <i class="fa-solid fa-calculator font-size-35"></i>
+            //                 </button>`
+            //     }
+            // },
             {
                 data: 'units',
                 orderable: false,
@@ -305,30 +305,86 @@ $(function ($) {
                 orderable: false,
                 className: 'save_ajax',
                 render: function (data, type, item) {
-                    let html = `<div class="form-text text-danger text-start">${item.out_range ?? ''}</div>`
-                    let readonly = item.confirm_oa_readonly ? 'readonly' : ''
+                    let html = `<div class="form-text text-danger text-start">${item.out_range ?? ''}</div>`;
+                    let readonly = item.confirm_oa_readonly ? 'readonly' : '';
 
-                    if (item.readonly_actual_value || currUserId != item.assigned_id) {
-                        html += `<input ${item.actual_value_type}
-                                    class="me-2 actual-value actual-value-${item.ugtp_id} w-100 border p-2 bg-light-secondary"
-                                    name="actual_value[${item.mtr_id}][${item.ugtp_id}]"
-                                    value="${item.actual_value}"
+                    const fieldName = `actual_value[${item.mtr_id}][${item.ugtp_id}]`;
+                    const fieldClass = `me-2 actual-value actual-value-${item.ugtp_id} w-100 border p-2`;
+                    const value = item.actual_value ?? '';
+                    const title = item.actual_value_message ?? '';
+
+                    let field = '';
+
+                    if (item.actual_value_type === 'select') {
+                        const options = (item.actual_facts_select ?? [])
+                            .map(option => `<option value="${option}" ${String(value) === String(option) ? 'selected' : ''}>${option}</option>`)
+                            .join('');
+
+                        field = `<select
+                        class="${fieldClass}"
+                        name="${fieldName}"
+                        title="${title}"
+                        data-cell="actual_value"
+                        ${item.confirm_oa_readonly ? 'disabled' : ''}>
+                        <option value="">Выберите значение</option>
+                        ${options}
+                    </select>`;
+                    } else if (item.actual_value_type === 'exponential') {
+                        const [mantissa = '', exponent = ''] = String(value).split(/[eE]/);
+
+                        field = `
+                            <div class="d-flex align-items-center gap-1 w-100 exponential-wrapper">
+                                <input
+                                    type="number"
+                                    step="any"
+                                    class="${fieldClass} exponential-mantissa"
+                                    style="min-width: 0; width: 40%;"
+                                    value="${mantissa}"
+                                    title="${title}"
+                                    ${readonly}
+                                >
+                    
+                                <span class="fw-bold text-nowrap">× 10</span>
+                    
+                                <input
+                                    type="number"
+                                    step="1"
+                                    class="${fieldClass} exponential-exponent"
+                                    style="min-width: 0; width: 25%;"
+                                    value="${exponent}"
+                                    title="Степень числа"
+                                    ${readonly}
+                                >
+                    
+                                <input
+                                    type="hidden"
+                                    class="exponential-result"
+                                    name="${fieldName}"
                                     data-cell="actual_value"
-                                    title="Доступно для редактирования если нет номера протокола или есть номер но протокол на редактировании и у методики ф/значение текстом или у методики ф/значение не текстом и нет листа измерения"
-                                    readonly>`
+                                    value="${value}"
+                                >
+                            </div>
+                        `;
                     } else {
-                        html += `<div class="d-flex actual-value-wrapper mb-1">
-                                    <input ${item.actual_value_type}
-                                            class="me-2 actual-value actual-value-${item.ugtp_id} w-100 border p-2 "
-                                            name="actual_value[${item.mtr_id}][${item.ugtp_id}]"
-                                            title="${item.actual_value_message ?? ''}"
-                                            value="${item.actual_value}" ${readonly}
-                                            data-cell="actual_value"
-                                        >
-                                </div>`
+                        field = `<input ${item.actual_value_type === 'text' ? 'type="text"' : 'type="number"'}
+                        class="${fieldClass}"
+                        name="${fieldName}"
+                        title="${title}"
+                        value="${value}"
+                        data-cell="actual_value"
+                        ${readonly}>`;
                     }
 
-                    return html
+                    if (item.readonly_actual_value) {
+                        html += field.replace(
+                            'class="',
+                            'class="bg-light-secondary '
+                        );
+                    } else {
+                        html += `<div class="d-flex actual-value-wrapper mb-1">${field}</div>`;
+                    }
+
+                    return html;
                 }
             },
             {
@@ -450,6 +506,21 @@ $(function ($) {
         dom: 'frt<"bottom"lip>',
         buttons: dataTablesSettings.buttons,
     })
+
+    $body.on('input', '.exponential-wrapper input[type="number"]', function () {
+        const wrapper = $(this).closest('.exponential-wrapper');
+
+        const mantissa = wrapper.find('.exponential-mantissa').val();
+        const exponent = wrapper.find('.exponential-exponent').val();
+
+        const result = mantissa !== '' && exponent !== ''
+            ? `${mantissa}e${exponent}`
+            : '';
+
+        wrapper.find('.exponential-result')
+            .val(result)
+            .trigger('change');
+    });
 
     journalDataTable.columns().every(function () {
         $(this.header()).closest('thead').find('.search:eq(' + this.index() + ')').on('keyup change clear', function () {

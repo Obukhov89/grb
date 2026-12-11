@@ -261,21 +261,21 @@ $(function ($) {
                     return `<i class="fa-regular fa-circle icon-big" title="Не начато"></i>`
                 }
             },
-            {
-                data: 'ewq3',
-                orderable: false,
-                className: 'text-center',
-                render: function (data, type, item) {
-                    if (item.measurement.id === undefined) {
-                        return `<button type="button" class="btn bg-transparent border-0 mt-0 p-0 measurement-sheet disabled" title="Лист измерения">
-                                    <i class="fa-solid fa-calculator font-size-35"></i>
-                                </button>`
-                    }
-                    return `<button type="button" class="btn bg-transparent border-0 mt-0 p-0 measurement-sheet" data-measurement="${item.measurement.id}" data-ugtp="${item.ugtp_id}" data-method="${item.method_id}" title="Лист измерения">
-                                <i class="fa-solid fa-calculator font-size-35"></i>
-                            </button>`
-                }
-            },
+            // {
+            //     data: 'ewq3',
+            //     orderable: false,
+            //     className: 'text-center',
+            //     render: function (data, type, item) {
+            //         if (item.measurement.id === undefined) {
+            //             return `<button type="button" class="btn bg-transparent border-0 mt-0 p-0 measurement-sheet disabled" title="Лист измерения">
+            //                         <i class="fa-solid fa-calculator font-size-35"></i>
+            //                     </button>`
+            //         }
+            //         return `<button type="button" class="btn bg-transparent border-0 mt-0 p-0 measurement-sheet" data-measurement="${item.measurement.id}" data-ugtp="${item.ugtp_id}" data-method="${item.method_id}" title="Лист измерения">
+            //                     <i class="fa-solid fa-calculator font-size-35"></i>
+            //                 </button>`
+            //     }
+            // },
             {
                 data: 'units',
                 orderable: false,
@@ -341,30 +341,88 @@ $(function ($) {
                 }
             },
             {
-                data: 'ewq3',
+                data: 'ewq4',
                 orderable: false,
+                width: '300px',
                 className: '',
                 render: function (data, type, item) {
-                    let html = `<div class="form-text text-danger text-start">${item.out_range ?? ''}</div>`
-                    let readonly = item.confirm_oa_readonly ? 'readonly' : ''
+                    let html = `<div class="form-text text-danger text-start">${item.out_range ?? ''}</div>`;
+                    let readonly = item.confirm_oa_readonly ? 'readonly' : '';
+
+                    const fieldName = `actual_value[${item.mtr_id}][${item.ugtp_id}]`;
+                    const fieldClass = `me-2 actual-value actual-value-${item.ugtp_id} w-100 border p-2`;
+                    const value = item.actual_value ?? '';
+                    const title = item.actual_value_message ?? '';
+
+                    let field = '';
+
+                    if (item.actual_value_type === 'select') {
+                        const options = (item.actual_facts_select ?? [])
+                            .map(option => `<option value="${option}" ${String(value) === String(option) ? 'selected' : ''}>${option}</option>`)
+                            .join('');
+
+                        field = `<select
+                        class="${fieldClass}"
+                        name="${fieldName}"
+                        title="${title}"
+                        ${item.confirm_oa_readonly ? 'disabled' : ''}>
+                        <option value="">Выберите значение</option>
+                        ${options}
+                    </select>`;
+                    } else if (item.actual_value_type === 'exponential') {
+                        const [mantissa = '', exponent = ''] = String(value).split(/[eE]/);
+
+                        field = `
+                            <div class="d-flex align-items-center gap-1 w-100 exponential-wrapper">
+                                <input
+                                    type="number"
+                                    step="any"
+                                    class="${fieldClass} exponential-mantissa"
+                                    style="min-width: 0; width: 40%;"
+                                    value="${mantissa}"
+                                    title="${title}"
+                                    ${readonly}
+                                >
+                    
+                                <span class="fw-bold text-nowrap">× 10</span>
+                    
+                                <input
+                                    type="number"
+                                    step="1"
+                                    class="${fieldClass} exponential-exponent"
+                                    style="min-width: 0; width: 25%;"
+                                    value="${exponent}"
+                                    title="Степень числа"
+                                    ${readonly}
+                                >
+                    
+                                <input
+                                    type="hidden"
+                                    class="exponential-result"
+                                    name="${fieldName}"
+                                    value="${value}"
+                                >
+                            </div>
+                        `;
+                    } else {
+                        field = `<input ${item.actual_value_type === 'text' ? 'type="text"' : 'type="number"'}
+                        class="${fieldClass}"
+                        name="${fieldName}"
+                        title="${title}"
+                        value="${value}"
+                        ${readonly}>`;
+                    }
 
                     if (item.readonly_actual_value) {
-                        html += `<input ${item.actual_value_type}
-                                    class="me-2 actual-value actual-value-${item.ugtp_id} w-100 border p-2 bg-light-secondary"
-                                    name="actual_value[${item.mtr_id}][${item.ugtp_id}]"
-                                    value="${item.actual_value}"
-                                    title="Доступно для редактирования если нет номера протокола или есть номер но протокол на редактировании и у методики ф/значение текстом или у методики ф/значение не текстом и нет листа измерения"
-                                    readonly>`
+                        html += field.replace(
+                            'class="',
+                            'class="bg-light-secondary '
+                        );
                     } else {
-                        html += `<div class="d-flex actual-value-wrapper mb-1">
-                                    <input ${item.actual_value_type}
-                                            class="me-2 actual-value actual-value-${item.ugtp_id} w-100 border p-2 "
-                                            name="actual_value[${item.mtr_id}][${item.ugtp_id}]"
-                                            title = "${item.actual_value_message ?? ''}"
-                                            value="${item.actual_value}" ${readonly}>
-                                </div>`
+                        html += `<div class="d-flex actual-value-wrapper mb-1">${field}</div>`;
                     }
-                    return html
+
+                    return html;
                 }
             },
             {
@@ -383,56 +441,56 @@ $(function ($) {
                     return html
                 }
             },
-            {
-                data: 'ewq3',
-                orderable: false,
-                className: '',
-                render: function (data, type, item) {
-                    let html = ``
-                    let isInvalid = item.match_message ? 'is-invalid' : ''
-
-                    if (item.readonly_match) {
-                        html += `<div class="form-control match w-100 p-2 text-start bg-light-secondary text-start like-input ${isInvalid}"
-                                     aria-describedby="match_${item.mtr_id}_${item.ugtp_id}"
-                                     title="${item.match_message ?? ''}">
-                                    ${item.match_view ?? ''}
-                                </div>
-                                <div id="match_${item.mtr_id}_${item.ugtp_id}"
-                                     class="invalid-feedback"
-                                     title="${item.match_message ?? ''}>
-                                   
-                                </div>`
-                    } else {
-                        html += `<select class="form-select match ${isInvalid}"
-                                        name="match[${item.mtr_id}][${item.ugtp_id}]"
-                                        aria-describedby="match_${item.mtr_id}_${item.ugtp_id}">
-                                    <option value="0"
-                                        ${item.match == 0 ? 'selected' : ''}>
-                                        Не соответствует
-                                    </option>
-                                    <option value="1"
-                                        ${item.match == 1 ? 'selected' : ''}>
-                                        Соответствует
-                                    </option>
-                                    <option value="2"
-                                        ${item.match == 2 ? 'selected' : ''}>
-                                        -
-                                    </option>
-                                    <option value="3"
-                                        ${item.match == 3 ? 'selected' : ''}>
-                                        Не нормируется
-                                    </option>
-                                </select>
-                                <div id="match_${item.mtr_id}_${item.ugtp_id}"
-                                     class="invalid-feedback">
-                                    ${item.match_message ?? ''}
-                                </div>`
-                    }
-                    html += `<div class="form-text">${item.match_text ?? ''}</div>`
-
-                    return html
-                }
-            },
+            // {
+            //     data: 'ewq3',
+            //     orderable: false,
+            //     className: '',
+            //     render: function (data, type, item) {
+            //         let html = ``
+            //         let isInvalid = item.match_message ? 'is-invalid' : ''
+            //
+            //         if (item.readonly_match) {
+            //             html += `<div class="form-control match w-100 p-2 text-start bg-light-secondary text-start like-input ${isInvalid}"
+            //                          aria-describedby="match_${item.mtr_id}_${item.ugtp_id}"
+            //                          title="${item.match_message ?? ''}">
+            //                         ${item.match_view ?? ''}
+            //                     </div>
+            //                     <div id="match_${item.mtr_id}_${item.ugtp_id}"
+            //                          class="invalid-feedback"
+            //                          title="${item.match_message ?? ''}>
+            //
+            //                     </div>`
+            //         } else {
+            //             html += `<select class="form-select match ${isInvalid}"
+            //                             name="match[${item.mtr_id}][${item.ugtp_id}]"
+            //                             aria-describedby="match_${item.mtr_id}_${item.ugtp_id}">
+            //                         <option value="0"
+            //                             ${item.match == 0 ? 'selected' : ''}>
+            //                             Не соответствует
+            //                         </option>
+            //                         <option value="1"
+            //                             ${item.match == 1 ? 'selected' : ''}>
+            //                             Соответствует
+            //                         </option>
+            //                         <option value="2"
+            //                             ${item.match == 2 ? 'selected' : ''}>
+            //                             -
+            //                         </option>
+            //                         <option value="3"
+            //                             ${item.match == 3 ? 'selected' : ''}>
+            //                             Не нормируется
+            //                         </option>
+            //                     </select>
+            //                     <div id="match_${item.mtr_id}_${item.ugtp_id}"
+            //                          class="invalid-feedback">
+            //                         ${item.match_message ?? ''}
+            //                     </div>`
+            //         }
+            //         html += `<div class="form-text">${item.match_text ?? ''}</div>`
+            //
+            //         return html
+            //     }
+            // },
             {
                 data: 'ewq3',
                 orderable: false,
@@ -533,6 +591,19 @@ $(function ($) {
         dom: 'frt<"bottom"lip>',
         buttons: dataTablesSettings.buttons,
     })
+
+    $(document).on('input', '.exponential-wrapper input[type="number"]', function () {
+        const wrapper = $(this).closest('.exponential-wrapper');
+
+        const mantissa = wrapper.find('.exponential-mantissa').val();
+        const exponent = wrapper.find('.exponential-exponent').val();
+
+        const result = mantissa !== '' && exponent !== ''
+            ? `${mantissa}e${exponent}`
+            : '';
+
+        wrapper.find('.exponential-result').val(result);
+    });
 
     journalDataTable.columns().every(function () {
         $(this.header()).closest('thead').find('.search:eq(' + this.index() + ')').on('keyup change clear', function () {

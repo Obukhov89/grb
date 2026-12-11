@@ -286,55 +286,55 @@ function formatState(state) {
 
 $(function ($) {
     // подгружаем методики для проб в селект формы замены
-    $('.btn-replace-method').on('click', function () {
-        let probeIdList = $(".filter-probe-id:checked").map(function () {
-            return $(this).val();
-        }).get()
-
-        probeIdList.forEach(function (id) {
-            $('#probe-ids-container').append(
-                $('<input>', {
-                    type: 'hidden',
-                    name: 'probe_id[]',
-                    value: id
-                })
-            );
-        });
-
-        // Делаем AJAX-запрос на сервер
-        $.ajax({
-            method: 'GET',
-            url: '/ulab/requirement/getMethodsByProbeListAjax',
-            data: {probe_id_list: probeIdList}, // Передаём массив id проб
-            dataType: 'json',
-            success: function (data) {
-                // Очищаем селект перед добавлением новых опций
-                var $select = $('#old-method');
-                $select.empty();
-
-                console.log(data);
-
-                if (Array.isArray(data) && data.length > 0) {
-                    data.forEach(function (item) {
-                        var $option = $('<option>', {
-                            value: item.id,
-                            text: item.name
-                        });
-                        $select.append($option);
-                    });
-                } else {
-                    // Если данных нет, используем опцию-заглушку
-                    $select.append($('<option>', {
-                        value: '',
-                        text: 'Нет доступных методик'
-                    }));
-                }
-            },
-            error: function (xhr, status, error) {
-                console.error('Ошибка при получении методов:', error);
-            }
-        });
-    })
+    // $('.btn-replace-method').on('click', function () {
+    //     let probeIdList = $(".filter-probe-id:checked").map(function () {
+    //         return $(this).val();
+    //     }).get()
+    //
+    //     probeIdList.forEach(function (id) {
+    //         $('#probe-ids-container').append(
+    //             $('<input>', {
+    //                 type: 'hidden',
+    //                 name: 'probe_id[]',
+    //                 value: id
+    //             })
+    //         );
+    //     });
+    //
+    //     // Делаем AJAX-запрос на сервер
+    //     $.ajax({
+    //         method: 'GET',
+    //         url: '/ulab/requirement/getMethodsByProbeListAjax',
+    //         data: {probe_id_list: probeIdList}, // Передаём массив id проб
+    //         dataType: 'json',
+    //         success: function (data) {
+    //             // Очищаем селект перед добавлением новых опций
+    //             var $select = $('#old-method');
+    //             $select.empty();
+    //
+    //             console.log(data);
+    //
+    //             if (Array.isArray(data) && data.length > 0) {
+    //                 data.forEach(function (item) {
+    //                     var $option = $('<option>', {
+    //                         value: item.id,
+    //                         text: item.name
+    //                     });
+    //                     $select.append($option);
+    //                 });
+    //             } else {
+    //                 // Если данных нет, используем опцию-заглушку
+    //                 $select.append($('<option>', {
+    //                     value: '',
+    //                     text: 'Нет доступных методик'
+    //                 }));
+    //             }
+    //         },
+    //         error: function (xhr, status, error) {
+    //             console.error('Ошибка при получении методов:', error);
+    //         }
+    //     });
+    // })
 
     $('.btn-delete-method').on('click', function () {
         let probeIdList = $(".filter-probe-id:checked").map(function () {
@@ -781,17 +781,17 @@ $(function ($) {
         journalDataTable.ajax.reload()
         journalDataTable.draw()
 
-        let $btnGroupEdit = $('.btn-group-edit')
+        // let $btnGroupEdit = $('.btn-group-edit')
         let $btnAddMethods = $('.btn-add-methods')
-        let $btnReplaceMethod = $('.btn-replace-method')
+        // let $btnReplaceMethod = $('.btn-replace-method')
         let $btnDeleteMethods = $('.btn-delete-method')
-        let $btnImportProbes = $('.btn-import-probes')
+        // let $btnImportProbes = $('.btn-import-probes')
 
-        $btnGroupEdit.addClass('disabled')
+        // $btnGroupEdit.addClass('disabled')
         $btnAddMethods.addClass('disabled')
-        $btnReplaceMethod.addClass('disabled')
+        // $btnReplaceMethod.addClass('disabled')
         $btnDeleteMethods.addClass('disabled')
-        $btnImportProbes.addClass('disabled')
+        // $btnImportProbes.addClass('disabled')
     })
 
 
@@ -1198,44 +1198,44 @@ $(function ($) {
             return $(this).val();
         }).get()
 
-        let $btnGroupEdit = $('.btn-group-edit')
+        // let $btnGroupEdit = $('.btn-group-edit')
         let $btnAddMethods = $('.btn-add-methods')
-        let $btnLinkDeal = $('.btn-link-deal')
-        let $btnReplaceMethod = $('.btn-replace-method')
+        // let $btnLinkDeal = $('.btn-link-deal')
+        // let $btnReplaceMethod = $('.btn-replace-method')
         let $btnDeleteMethods = $('.btn-delete-method')
         let $btnDeleteProbes = $('.btn-delete-probes')
-        let $btnImportProbes = $('.btn-import-probes')
+        // let $btnImportProbes = $('.btn-import-probes')
 
         if (probeIdList.length > 0) {
-            $btnGroupEdit.removeClass('disabled')
+            // $btnGroupEdit.removeClass('disabled')
             $btnAddMethods.removeClass('disabled')
-            $btnLinkDeal.removeClass('disabled')
-            $btnReplaceMethod.removeClass('disabled')
+            // $btnLinkDeal.removeClass('disabled')
+            // $btnReplaceMethod.removeClass('disabled')
             $btnDeleteProbes.removeClass('disabled')
             $btnDeleteMethods.removeClass('disabled')
-            $btnImportProbes.removeClass('disabled')
+            // $btnImportProbes.removeClass('disabled')
         } else {
-            $btnGroupEdit.addClass('disabled')
+            // $btnGroupEdit.addClass('disabled')
             $btnAddMethods.addClass('disabled')
-            $btnLinkDeal.addClass('disabled')
-            $btnReplaceMethod.addClass('disabled')
+            // $btnLinkDeal.addClass('disabled')
+            // $btnReplaceMethod.addClass('disabled')
             $btnDeleteProbes.addClass('disabled')
             $btnDeleteMethods.addClass('disabled')
-            $btnImportProbes.addClass('disabled')
+            // $btnImportProbes.addClass('disabled')
         }
     }
 
-    $body.on('click', '.btn-import-probes', function () {
-        let form = $('#import-probes-from-xlsx')
-
-        $(".filter-probe-id:checked").map(function () {
-            form.append(
-                `
-                <input type="hidden" name="ugtp[]" value="${$(this).val()}">
-                `
-            )
-        })
-    })
+    // $body.on('click', '.btn-import-probes', function () {
+    //     let form = $('#import-probes-from-xlsx')
+    //
+    //     $(".filter-probe-id:checked").map(function () {
+    //         form.append(
+    //             `
+    //             <input type="hidden" name="ugtp[]" value="${$(this).val()}">
+    //             `
+    //         )
+    //     })
+    // })
 
     $body.on('click', '.btn-delete-probes', function () {
         let probeIdList = $(".filter-probe-id:checked").map(function () {
@@ -1257,14 +1257,14 @@ $(function ($) {
         })
     })
 
-    $body.on('click', '.btn-link-deal', function () {
-        let probeIdList = $(".filter-probe-id:checked").map(function () {
-            return $(this).val();
-        }).get()
-
-        $('.count-selected-probe').text(probeIdList.length)
-        $('.probe-id-list').val(probeIdList)
-    })
+    // $body.on('click', '.btn-link-deal', function () {
+    //     let probeIdList = $(".filter-probe-id:checked").map(function () {
+    //         return $(this).val();
+    //     }).get()
+    //
+    //     $('.count-selected-probe').text(probeIdList.length)
+    //     $('.probe-id-list').val(probeIdList)
+    // })
 
     $body.on('click', '.btn-add-methods', function () {
         let probeIdList = $(".filter-probe-id:checked").map(function () {
@@ -1300,94 +1300,94 @@ $(function ($) {
     })
 
 
-    $body.on('click', '.btn-group-edit', function () {
-        let $form = $('#edit-group-probe-modal-form') //block-group-probe-method
-
-        let probeIdList = $(".filter-probe-id:checked").map(function () {
-            return $(this).val();
-        }).get()
-
-        $('.count-selected-probe').text(probeIdList.length)
-        $('.probe-id-list').val(probeIdList)
-
-        $.ajax({
-            url: "/ulab/requirement/getGroupProbeMethodAjax/",
-            method: "POST",
-            cache: false,
-            async: false,
-            dataType: "json",
-            data: {
-                probe_id_list: probeIdList,
-            },
-            success: function (json) {
-                let html = ``
-                $.each(json, function (i, item) {
-                    let options = ``
-                    $.each(item.method.assigned, function (j, user) {
-                        let selected = ``
-                        if (user.user_id == item.assigned_id) {
-                            selected = 'selected'
-                        }
-                        options += `<option value="${user.user_id}" ${selected}>${user.user_name}</option>`
-                    })
-
-                    html +=
-                        `<div class="row mb-2">
-                            <div class="col-8">
-                                ${item.method.view_gost}
-                            </div>
-                            <div class="col-4">
-                                <select class="form-control" name="ga[${item.method.id}]">
-                                    <option value="0">Не назначен</option>
-                                    ${options}
-                                </select>
-                            </div>
-                        </div>`
-                })
-
-                $form.find('.block-group-probe-method').html(html)
-            }
-        })
-
-        $.ajax({
-            url: "/ulab/material/getGroupByMaterialByUmtrIdAjax/",
-            method: "POST",
-            cache: false,
-            async: false,
-            dataType: "json",
-            data: {
-                probe_id_list: probeIdList,
-            },
-            success: function (json) {
-                let html = ``
-                $.each(json, function (i, item) {
-                    let options = ``
-
-                    $.each(item, function (j, group) {
-                        if (typeof group === 'object') {
-                            options += `<option value="${group.id}" >${group.name}</option>`
-                        }
-                    })
-
-
-                    html +=
-                        `<div class="row mb-2">
-                            <div class="col-8">
-                                ${item.material_name}
-                            </div>
-                            <div class="col-4">
-                                <select class="form-control" name="mg[${i}]">
-                                    <option value="0">Без группы</option>
-                                    ${options}
-                                </select>
-                            </div>
-                        </div>`
-                })
-
-                $form.find('.block-group-probe-group').html(html)
-            }
-        })
-    })
+    // $body.on('click', '.btn-group-edit', function () {
+    //     let $form = $('#edit-group-probe-modal-form') //block-group-probe-method
+    //
+    //     let probeIdList = $(".filter-probe-id:checked").map(function () {
+    //         return $(this).val();
+    //     }).get()
+    //
+    //     $('.count-selected-probe').text(probeIdList.length)
+    //     $('.probe-id-list').val(probeIdList)
+    //
+    //     $.ajax({
+    //         url: "/ulab/requirement/getGroupProbeMethodAjax/",
+    //         method: "POST",
+    //         cache: false,
+    //         async: false,
+    //         dataType: "json",
+    //         data: {
+    //             probe_id_list: probeIdList,
+    //         },
+    //         success: function (json) {
+    //             let html = ``
+    //             $.each(json, function (i, item) {
+    //                 let options = ``
+    //                 $.each(item.method.assigned, function (j, user) {
+    //                     let selected = ``
+    //                     if (user.user_id == item.assigned_id) {
+    //                         selected = 'selected'
+    //                     }
+    //                     options += `<option value="${user.user_id}" ${selected}>${user.user_name}</option>`
+    //                 })
+    //
+    //                 html +=
+    //                     `<div class="row mb-2">
+    //                         <div class="col-8">
+    //                             ${item.method.view_gost}
+    //                         </div>
+    //                         <div class="col-4">
+    //                             <select class="form-control" name="ga[${item.method.id}]">
+    //                                 <option value="0">Не назначен</option>
+    //                                 ${options}
+    //                             </select>
+    //                         </div>
+    //                     </div>`
+    //             })
+    //
+    //             $form.find('.block-group-probe-method').html(html)
+    //         }
+    //     })
+    //
+    //     $.ajax({
+    //         url: "/ulab/material/getGroupByMaterialByUmtrIdAjax/",
+    //         method: "POST",
+    //         cache: false,
+    //         async: false,
+    //         dataType: "json",
+    //         data: {
+    //             probe_id_list: probeIdList,
+    //         },
+    //         success: function (json) {
+    //             let html = ``
+    //             $.each(json, function (i, item) {
+    //                 let options = ``
+    //
+    //                 $.each(item, function (j, group) {
+    //                     if (typeof group === 'object') {
+    //                         options += `<option value="${group.id}" >${group.name}</option>`
+    //                     }
+    //                 })
+    //
+    //
+    //                 html +=
+    //                     `<div class="row mb-2">
+    //                         <div class="col-8">
+    //                             ${item.material_name}
+    //                         </div>
+    //                         <div class="col-4">
+    //                             <select class="form-control" name="mg[${i}]">
+    //                                 <option value="0">Без группы</option>
+    //                                 ${options}
+    //                             </select>
+    //                         </div>
+    //                     </div>`
+    //             })
+    //
+    //             $form.find('.block-group-probe-group').html(html)
+    //         }
+    //     })
+    // })
 
     $body.on('click', '#apply-scheme', function () {
         let schemeId = $("#select-scheme").val()
@@ -1434,7 +1434,7 @@ $(function ($) {
     })
 
     $body.on('click', '.paginate_button', function () {
-        let $btnGroupEdit = $('.btn-group-edit')
+        // let $btnGroupEdit = $('.btn-group-edit')
         let $btnAddMethods = $('.btn-add-methods')
 
         $btnGroupEdit.addClass('disabled')
@@ -1460,11 +1460,20 @@ $(function ($) {
 
         $methodContainer.append(getHtmlMethod(methodList, unitList, countMethod, 0, 0, dealTypeId, userGroups))
 
-        $methodContainer.find('.method-block:last-child').find('.select2').select2({
+        const $block = $methodContainer.find('.method-block:last-child');
+
+        $block.find('.method-select').select2({
             theme: 'bootstrap-5',
             templateResult: formatState,
             templateSelection: formatState,
-        })
+            tags: true,
+        });
+
+        $block.find('.unit-select, .user-select').select2({
+            theme: 'bootstrap-5',
+            templateResult: formatState,
+            templateSelection: formatState,
+        });
     })
 
     $body.on('click', '.disabled_name_for_protocol', function () {
@@ -1716,6 +1725,240 @@ $(function ($) {
     $body.on('click', '.act-details-control', function () {
         console.log($(this))
     })
+
+    let allowMainFormSubmit = false;
+    let originalSubmitter = null;
+
+    $body.on('submit', '#add-methods-modal-form', function (e) {
+        // Если это повторная отправка после заполнения второй модалки
+        if (allowMainFormSubmit) {
+            allowMainFormSubmit = false;
+            return;
+        }
+
+        e.preventDefault();
+
+        const form = this;
+
+        // Запоминаем кнопку, которой изначально отправляли форму
+        originalSubmitter = e.originalEvent?.submitter || null;
+        const formData = $(form).serializeArray();
+
+        // Получаем только новые методики, введённые текстом
+        const newMethods = formData.filter(item => {
+            return item.name.match(/^form\[\d+\]\[new_method_id\]$/)
+                && isNaN(item.value);
+        });
+
+        if (newMethods.length === 0) {
+            allowMainFormSubmit = true;
+
+            if (originalSubmitter && originalSubmitter.form === form) {
+                form.requestSubmit(originalSubmitter);
+            } else {
+                form.requestSubmit();
+            }
+
+            return;
+        }
+
+        // Получаем список лабораторий
+        $.ajax({
+            method: 'GET',
+            url: '/ulab/lab/getLabListAjax',
+            dataType: 'json',
+
+            success: function (laboratories) {
+
+                let html = '';
+
+                newMethods.forEach((item, index) => {
+
+                    const formIndex = item.name.match(/^form\[(\d+)\]/)[1];
+
+                    html += `
+                    <div class="method-additional-block p-3"
+                         data-form-index="${formIndex}"
+                         style="${index !== newMethods.length - 1 ? 'border-bottom: 2px solid #ccc;' : ''}">
+
+                        <div class="row align-items-end">
+
+                            <div class="col-12 col-md-3 mb-2">
+                                <label class="form-label">Наименование ГОСТа</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    name="additional_methods[${formIndex}][gost]"
+                                >
+                            </div>
+
+                            <div class="col-12 col-md-4 mb-2">
+                                <label class="form-label">Наименование показателя</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    name="additional_methods[${formIndex}][indicator]"
+                                    value="${$('<div>').text(item.value).html()}"
+                                >
+                            </div>
+
+                            <div class="col-12 col-md-4 mb-2">
+                                <label class="form-label">Лаборатория</label>
+                                <select
+                                    class="form-control"
+                                    name="additional_methods[${formIndex}][laboratory_id]"
+                                >
+                                    <option value="">Выберите лабораторию</option>
+                `;
+
+                    laboratories.forEach(laboratory => {
+                        html += `
+                        <option value="${laboratory.ID}">
+                            ${$('<div>').text(laboratory.NAME).html()}
+                        </option>
+                    `;
+                    });
+
+                    html += `
+                        </select>
+                        </div>
+                            <div class="col-12 col-md-1 mb-2 text-end">
+                                <button
+                                    type="button"
+                                    class="btn btn-link text-danger remove-method p-0"
+                                    title="Удалить методику"
+                                    style="font-size: 24px; text-decoration: none; line-height: 1;"
+                                >
+                                    &times;
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                });
+
+                // Формируем содержимое второй модалки
+                $('#first-form-data').html(html);
+
+                // Открываем вторую модалку
+                $.magnificPopup.open({
+                    items: {
+                        src: '#second-modal-form'
+                    },
+                    type: 'inline',
+                    closeBtnInside: true,
+                    fixedContentPos: false,
+                    closeOnBgClick: false
+                });
+            },
+
+            error: function (xhr) {
+                console.error(xhr.responseText);
+                alert('Не удалось получить список лабораторий');
+            }
+        });
+
+        return false;
+    });
+
+    $body.on('click', '.remove-method', function () {
+        const $block = $(this).closest('.method-additional-block');
+        const formIndex = $block.data('form-index');
+        $('#add-methods-modal-form [name]').filter(function () {
+            return this.name.startsWith(`form[${formIndex}]`);
+        }).remove();
+        $block.remove();
+    });
+
+
+    $body.on('submit', '#second-modal-form', function (e) {
+        e.preventDefault();
+
+        const mainForm = document.getElementById('add-methods-modal-form');
+
+        // Удаляем ранее сформированные дополнительные поля
+        $(mainForm).find('[name^="form[additional]"]').remove();
+
+        let isValid = true;
+
+        // Перебираем все дополнительные методики
+        $('#first-form-data .method-additional-block').each(function () {
+
+            const $block = $(this);
+            const formIndex = $block.data('form-index');
+
+            const gost = $block.find('[name$="[gost]"]').val().trim();
+            const indicator = $block.find('[name$="[indicator]"]').val().trim();
+            const laboratoryId = $block.find('[name$="[laboratory_id]"]').val();
+
+            // Проверяем заполнение
+            if (!gost || !indicator || !laboratoryId) {
+                isValid = false;
+                return false;
+            }
+
+            // Собираем все исходные поля методики
+            const additionalMethod = {};
+
+            $(mainForm).find('[name]').filter(function () {
+                return this.name.startsWith(`form[${formIndex}]`);
+            }).each(function () {
+
+                const match = this.name.match(/^form\[\d+\]\[([^\]]+)\]$/);
+
+                if (match) {
+                    additionalMethod[match[1]] = $(this).val();
+                }
+
+            });
+
+            // Дополняем исходную методику данными из второй модалки
+            additionalMethod.gost = gost;
+            additionalMethod.indicator = indicator;
+            additionalMethod.laboratory_id = laboratoryId;
+
+            // Добавляем всю методику в отдельную ветку form
+            Object.keys(additionalMethod).forEach(key => {
+
+                $('<input>', {
+                    type: 'hidden',
+                    name: `form[additional][${formIndex}][${key}]`,
+                    value: additionalMethod[key]
+                }).appendTo(mainForm);
+
+            });
+
+            // Удаляем исходные поля перенесённой методики
+            $(mainForm).find('[name]').filter(function () {
+                return this.name.startsWith(`form[${formIndex}]`);
+            }).remove();
+
+        });
+
+        if (!isValid) {
+            alert('Заполните все поля для дополнительных методик');
+            return;
+        }
+
+        // Проверяем HTML5-валидацию основной формы
+        if (!mainForm.reportValidity()) {
+            return;
+        }
+
+        // Закрываем вторую модалку
+        $.magnificPopup.close();
+
+        // Разрешаем повторную отправку основной формы
+        allowMainFormSubmit = true;
+
+        // Отправляем основную форму
+        if (originalSubmitter && originalSubmitter.form === mainForm) {
+            mainForm.requestSubmit(originalSubmitter);
+        } else {
+            mainForm.requestSubmit();
+        }
+    });
+
 })
 
 
@@ -1745,15 +1988,11 @@ function getHtmlMethod(methodList, unitList, gostNumber = 0, defaultMethod = 0, 
         priceReadonly = 'readonly'
     }
 
-
     return `
     <div class="row method-block mb-3 align-items-center"
          data-gost_number="${gostNumber}">
-
         <div class="col-11">
             <div class="row g-2">
-
-                <!-- Методика -->
                 <div class="col-md-6 col-12">
                     <label class="form-label">Методика</label>
                     <div class="input-group">
@@ -1771,43 +2010,33 @@ function getHtmlMethod(methodList, unitList, gostNumber = 0, defaultMethod = 0, 
                         </a>
                     </div>
                 </div>
-
-                <!-- Текстовое поле 1 -->
                 <div class="col-md-6 col-12">
                     <label class="form-label">Нормативный документ</label>
                     <input type="text"
                            class="form-control nd_string_input"
                            name="form[${gostNumber}][nd_string_input]">
                 </div>
-
-                <!-- Текстовое поле 2 -->
                 <div class="col-md-6 col-12">
                     <label class="form-label">Допустимое значение</label>
                     <input type="text"
                            class="form-control nd_string_input"
                            name="form[${gostNumber}][permissible_value]">
                 </div>
-
-                <!-- Текстовое поле 3 -->
                 <div class="col-md-6 col-12">
                     <label class="form-label">Нормы посева (микробиология)</label>
                     <input type="text"
                            class="form-control nd_string_input"
                            name="form[${gostNumber}][saving_rates]">
                 </div>
-
-                <!-- Единица измерения -->
                 <div class="col-md-4 col-12">
                     <label class="form-label">Единица измерения</label>
-                    <select class="form-control select2 method-select"
+                    <select class="form-control select2 unit-select"
                             name="form[${gostNumber}][unit_id]"
                             required>
                         <option value=""></option>
                         ${optionUnits}
                     </select>
                 </div>
-
-                <!-- Исполнитель -->
                 <div class="col-md-4 col-12">
                     <label class="form-label">Исполнитель</label>
                     <select class="form-control user-select select2"
@@ -1815,8 +2044,6 @@ function getHtmlMethod(methodList, unitList, gostNumber = 0, defaultMethod = 0, 
                         <option value="">Выберите исполнителя</option>
                     </select>
                 </div>
-
-                <!-- Стоимость -->
                 <div class="col-md-4 col-12">
                     <label class="form-label">Стоимость</label>
                     <div class="input-group">
@@ -1830,11 +2057,9 @@ function getHtmlMethod(methodList, unitList, gostNumber = 0, defaultMethod = 0, 
                         <span class="input-group-text">₽</span>
                     </div>
                 </div>
-
             </div>
+            <hr style="height: 3px; background-color: gray">
         </div>
-
-        <!-- Удаление по центру -->
         <div class="col-1 d-flex justify-content-center align-items-center">
             <button class="btn btn-danger del-new-method btn-square"
                     type="button"
@@ -1842,7 +2067,7 @@ function getHtmlMethod(methodList, unitList, gostNumber = 0, defaultMethod = 0, 
                 <i class="fa-solid fa-minus icon-fix"></i>
             </button>
         </div>
-
+        
     </div>
 `;
 }

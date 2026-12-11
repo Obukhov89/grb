@@ -211,7 +211,7 @@
                                         <th scope="col">Методика</th>
                                         <th scope="col"></th>
                                         <th scope="col">Испытание</th>
-                                        <th scope="col">Лист<br> измерения</th>
+<!--                                        <th scope="col">Лист<br> измерения</th>-->
                                         <th scope="col">Ед. изм.</th>
                                         <th scope="col">ТУ</th>
                                         <th scope="col">Нормативное значение</th>

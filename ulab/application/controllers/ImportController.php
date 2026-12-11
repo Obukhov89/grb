@@ -2409,6 +2409,60 @@ class ImportController extends Controller
         }
     }
 
+    public function importContract()
+    {
+        $importModel = $this->model('Import');
+        $file1 = $_SERVER['DOCUMENT_ROOT'] . '/ulab/import_dogovor.csv';
+        $data = $importModel->parseCsv($file1, ';');
+        $arrContracts = $data['data'];
+
+        foreach ($arrContracts as $contract){
+            $this->daDataCurl($contract[3]);
+        }
+        die;
+    }
+
+    private function daDataCurl($str_company){
+
+
+        $token = '96ac5ff3b16927792bf0be70faf75a96f4176ca3';
+
+        $ch = curl_init();
+
+        curl_setopt_array($ch, [
+            CURLOPT_URL => 'https://suggestions.dadata.ru/suggestions/api/4_1/rs/suggest/party',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode([
+                'query' => $str_company,
+                'count' => 10
+            ]),
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'Accept: application/json',
+                'Authorization: Token ' . $token
+            ],
+        ]);
+
+        $response = curl_exec($ch);
+
+        if ($response === false) {
+            throw new RuntimeException(curl_error($ch));
+        }
+
+        curl_close($ch);
+
+        $data = json_decode($response, true);
+
+        foreach ($data['suggestions'] ?? [] as $company) {
+            echo '<pre>';
+            echo $company['data']['name']['full_with_opf'] . PHP_EOL;
+            echo 'ИНН: ' . $company['data']['inn'] . PHP_EOL;
+            echo 'КПП: ' . $company['data']['kpp'] . PHP_EOL;
+            echo 'ОГРН: ' . $company['data']['ogrn'] . PHP_EOL;
+        }
+    }
+
 
     public function normalize($str)
     {

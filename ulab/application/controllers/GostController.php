@@ -328,6 +328,7 @@ class GostController extends Controller
         $data['is_select_fact'] = $_POST['form']['is_select_fact'] ?? 0;
         $data['is_range_text'] = $_POST['form']['is_range_text'] ?? 0;
         $data['is_match_check'] = $_POST['form']['is_match_check'] ?? 0;
+        $data['is_power_fact'] = $_POST['form']['is_power_fact'] ?? 0;
 
 
 

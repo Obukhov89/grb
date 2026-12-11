@@ -855,16 +855,32 @@ class Result extends Model
                 mtr.*, mtr.id as mtr_id, mtr.id as umtr_id, 
                 m.ID as material_id, m.NAME as material_name,
                 mtr.deal_id, tz.REQUEST_TITLE, mg.name as material_group_name,
-                dr.for_tester_name
+                dr.for_tester_name,
+                gtp.is_custom,
+                cm.id AS custom_method_id,
+                cm.method_name AS custom_method_name,
+                cm.gost AS custom_gost,
+                cm.unit_id AS custom_unit_id,
+                cm.lab_id AS custom_lab_id
             FROM ulab_material_to_request as mtr
             inner join MATERIALS as m ON m.ID = mtr.material_id
             left join materials_groups as mg ON mtr.group = mg.id
             inner join ulab_gost_to_probe as gtp on gtp.material_to_request_id = mtr.id
             inner join ba_tz as tz on tz.ID_Z = mtr.deal_id
-            inner join ulab_methods as method on method.id = gtp.method_id
+            LEFT JOIN ulab_methods AS method
+            ON method.id = gtp.method_id
+            AND (gtp.is_custom = 0 OR gtp.is_custom IS NULL)
             left join ulab_methods_lab as uml on uml.method_id = method.id
             left join dop_info_requirement as dr on dr.ugtp_id = gtp.material_to_request_id
-            WHERE method.is_selection = 0 and {$whereDealId} and {$where}
+            LEFT JOIN ulab_custom_methods AS cm
+            ON cm.id = gtp.method_id
+            AND gtp.is_custom = 1
+            WHERE (
+                gtp.is_custom = 1
+                OR method.is_selection = 0
+            )
+            AND {$whereDealId}
+            AND {$where}
             {$methodFilter}
             group by gtp.id, mtr.id
             ORDER BY {$order[$filter['order']]} {$limit}"
@@ -899,13 +915,14 @@ class Result extends Model
 
         while ($row = $data->Fetch()) {
 
+
             if (!empty($row['material_group_name'])) {
                 $row['material_name'] .= " ({$row['material_group_name']})";
             }
 
-            if ($permUser['id'] == 6){
+            if ($permUser['id'] == 6) {
                 $row['material_cipher'] = "{$row['for_tester_name']} {$row['material_group_name']} ({$row['name_for_protocol']}) | {$row['cipher']}";
-            } else{
+            } else {
                 $row['material_cipher'] = "{$row['material_name']} {$row['material_group_name']} ({$row['name_for_protocol']}) | {$row['cipher']}";
             }
 
@@ -916,7 +933,21 @@ class Result extends Model
                 $row['assigned_user'] = "Не назначен";
             }
 
-            $methodInfo = $methodModel->get($row['method_id']);
+            if (empty($row['is_custom'])) {
+                $methodInfo = $methodModel->get($row['method_id']);
+                $row = array_merge($row, $methodInfo);
+            } else {
+
+
+                $methodInfo = [
+                    'id' => $row['method_id'],
+                    'name' => $row['custom_method_name'],
+                    'view_gost' => $row['custom_gost'] . ' | ' . $row['custom_method_name'],
+                    'unit_id' => $row['unit_id'],
+                    'units' => [],
+                    'unit_rus' => '',
+                ];
+            }
             $row = array_merge($row, $methodInfo);
             $row['um_definition_range_type'] = $methodInfo['definition_range_type'];
             $row['um_definition_range_1'] = $methodInfo['definition_range_1'];
@@ -2764,6 +2795,11 @@ class Result extends Model
                 $result['actual_value_message'] = 'М-ка со значением текстом';
                 $result['readonly_actual_value'] = !(empty($data['protocol']['NUMBER']) || !empty($data['protocol']['EDIT_RESULTS']));
             }
+        } elseif (!empty($data['is_power_fact'])) {
+            $result['actual_value'] = $actualValue ?? ($data['actual_value'] ?? '');
+            $result['actual_value_type'] = 'exponential';
+            $result['actual_value_message'] = 'М-ка с экспоненциальной записью числа';
+            $result['readonly_actual_value'] = !(empty($data['protocol']['NUMBER']) || !empty($data['protocol']['EDIT_RESULTS']));
         } else {
             $result['actual_value'] = $actualValue ?? ($data['actual_value'] ?? '');
             $result['actual_value_message'] = 'М-ка с числовым знач-ем';

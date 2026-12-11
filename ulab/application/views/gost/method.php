@@ -266,6 +266,19 @@
                     </div>
                     <div class="col-sm-2"></div>
                 </div>
+
+                <div class="form-group row">
+                    <label class="col-sm-2 col-form-label">Экспоненциальная запись результата?</label>
+                    <div class="col-sm-8" style="display: flex; gap: 5px; align-items: center">
+                        <input id="pf"
+                               class="form-check-input group-check"
+                               type="checkbox"
+                               value="1"
+                               name="form[is_power_fact]"
+                            <?= $this->data['form']['is_power_fact'] == 1 ? 'checked' : '' ?>>
+                    </div>
+                    <div class="col-sm-2"></div>
+                </div>
             </div>
 
             <div class="form-group row">

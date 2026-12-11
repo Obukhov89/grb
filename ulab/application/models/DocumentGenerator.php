@@ -3194,21 +3194,6 @@ class DocumentGenerator extends Model
             $document = new Bitrix\DocumentGenerator\Body\Docx($file->getContents());
 
             $document->normalizeContent();
-
-            //            $document->setValues([
-            //                'Verify' => new Bitrix\DocumentGenerator\DataProvider\ArrayDataProvider(
-            //                    $protocolInformation['verify_arr'],
-            //                    [
-            //                        'ITEM_NAME' => 'Item',
-            //                        'ITEM_PROVIDER' => Bitrix\DocumentGenerator\DataProvider\HashDataProvider::class,
-            //                    ]
-            //                ),
-            //                'VerifyItemWorkPos' => 'Verify.Item.WorkPos',
-            //                'VerifyItemIspolnitel' => 'Verify.Item.Ispolnitel',
-            //                'VerifyItemIspolnitel2' => 'Verify.Item.Ispolnitel2',
-            //                'VerifyItemIC' => 'Verify.Item.IC',
-            //            ]);
-
             $result = $document->process();
             $content = $document->getContent();
         } elseif ($protocolInformation['protocol_type'] == 34) {
@@ -3226,29 +3211,6 @@ class DocumentGenerator extends Model
 
             unset($protocolInformation['work_position']);
             unset($protocolInformation['header']);
-
-            //            $file = new Bitrix\Main\IO\File($template_doc);
-            //
-            //            $document = new Bitrix\DocumentGenerator\Body\Docx($file->getContents());
-            //
-            //            $document->normalizeContent();
-            //
-            //            $document->setValues([
-            //                'Verify' => new Bitrix\DocumentGenerator\DataProvider\ArrayDataProvider(
-            //                    $protocolInformation['verify_arr'],
-            //                    [
-            //                        'ITEM_NAME' => 'Item',
-            //                        'ITEM_PROVIDER' => Bitrix\DocumentGenerator\DataProvider\HashDataProvider::class,
-            //                    ]
-            //                ),
-            //                'VerifyItemWorkPos' => 'Verify.Item.WorkPos',
-            //                'VerifyItemIspolnitel' => 'Verify.Item.Ispolnitel',
-            //                'VerifyItemIspolnitel2' => 'Verify.Item.Ispolnitel2',
-            //                'VerifyItemIC' => 'Verify.Item.IC',
-            //            ]);
-            //
-            //            $result = $document->process();
-            //            $content = $document->getContent();
             //временно
         } elseif ($protocolInformation['protocol_type'] == 2) {
             $template_doc = $_SERVER["DOCUMENT_ROOT"] . '/ProtocolStandart1.docx';

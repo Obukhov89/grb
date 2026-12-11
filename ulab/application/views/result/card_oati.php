@@ -766,13 +766,13 @@
                                         <th scope="col">Материал</th>
                                         <th scope="col">Проба</th>
                                         <th scope="col">Испытание</th>
-                                        <th scope="col">Лист<br> измерения</th>
+<!--                                        <th scope="col">Лист<br> измерения</th>-->
                                         <th scope="col">Ед. изм.</th>
                                         <!-- <th scope="col">ТУ</th> -->
                                         <th scope="col">Нормативное значение</th>
                                         <th scope="col">Фактическое значение</th>
                                         <th scope="col">Неопределенность / Погрешность</th>
-                                        <th scope="col">Соответствие требованиям</th>
+<!--                                        <th scope="col">Соответствие требованиям</th>-->
                                         <th scope="col">В ОА</th>
                                         <th scope="col">Номер протокола</th>
                                     </tr>

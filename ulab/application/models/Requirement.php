@@ -364,21 +364,37 @@ class Requirement extends Model
         $userData = $userModel->getUserData($_SESSION['SESS_AUTH']['USER_ID']);
         $labInfo = $labModel->getLabByUserId($userData['ID']);
         $permissionInfo = $permModel->getUserPermission($_SESSION['SESS_AUTH']['USER_ID']);
+        $isLaborant = false;
         $joinHeadLab = "";
 
-        $isLaborant = false;
-        if ($labInfo['HEAD_ID'] == $userData['ID'] && $labInfo['ID'] !== '4') {
-            $isLaborant = true;
-            $lab_id = $labInfo['ID'];
-            $joinHeadLab = "
-                INNER JOIN ulab_methods_lab lab
-                    ON lab.method_id = gtp.new_method_id
-                AND lab.lab_id = {$lab_id}
-                ";
-        }
+        $isLabHead = (
+            (int)$labInfo['HEAD_ID'] === (int)$userData['ID']
+            && (int)$labInfo['ID'] !== 4
+        );
 
-        if ($permissionInfo['id'] == 6 || $permissionInfo['id'] == 4 || $permissionInfo['id'] == '4') {
+        $isLabUser = in_array((int)$permissionInfo['id'], [4, 6], true);
+
+        if ($isLabHead || $isLabUser) {
             $isLaborant = true;
+
+            $lab_id = (int)$labInfo['ID'];
+
+            if ($lab_id !== 4) {
+                $joinHeadLab = "
+            INNER JOIN (
+                SELECT method_id, 0 AS is_custom
+                FROM ulab_methods_lab
+                WHERE lab_id = {$lab_id}
+
+                UNION ALL
+
+                SELECT id AS method_id, 1 AS is_custom
+                FROM ulab_custom_methods
+                WHERE lab_id = {$lab_id}
+            ) lab ON lab.method_id = gtp.new_method_id
+                 AND lab.is_custom = IFNULL(gtp.is_custom, 0)
+        ";
+            }
         }
 
         if (!empty($filter)) {
@@ -454,11 +470,11 @@ class Requirement extends Model
                 $row['cipher'] = "Не присвоен шифр #{$number}";
             }
 
-            if ($isLaborant){
+            if ($isLaborant) {
                 $row['material_name'] = $row['for_tester_name'];
             }
 
-                $result[] = $row;
+            $result[] = $row;
         }
 
         $result['recordsTotal'] = $dataTotal;
@@ -477,6 +493,7 @@ class Requirement extends Model
     {
         $userModel = new User();
         $referenceModel = new Reference();
+        $permModel = new Permission();
 
         $where = "";
         $limit = "";
@@ -489,14 +506,44 @@ class Requirement extends Model
 
         $userData = $userModel->getUserData($_SESSION['SESS_AUTH']['USER_ID']);
         $labInfo = $labModel->getLabByUserId($userData['ID']);
-        $joinHeadLab = "";
-        if ($labInfo['HEAD_ID'] == $userData['ID'] && $labInfo['ID'] !== '4') {
-            $lab_id = $labInfo['ID'];
-            $joinHeadLab = "
-                INNER JOIN ulab_methods_lab lab
-                    ON lab.method_id = gtp.new_method_id
-                AND lab.lab_id = {$lab_id}
-                ";
+        $permissionInfo = $permModel->getUserPermission($_SESSION['SESS_AUTH']['USER_ID']);
+
+        $methodLabCondition = "";
+        $isLaborant = false;
+
+        $isLabHead = (
+            (int)$labInfo['HEAD_ID'] === (int)$userData['ID']
+            && (int)$labInfo['ID'] !== 4
+        );
+
+        $isLabUser = in_array((int)$permissionInfo['id'], [4, 6], true);
+
+        if ($isLabHead || $isLabUser) {
+            $isLaborant = true;
+            $labId = (int)$labInfo['ID'];
+            $methodLabCondition = "
+                AND (
+                    (
+                        gtp.is_custom = 1
+                        AND EXISTS (
+                            SELECT 1
+                            FROM ulab_custom_methods cm
+                            WHERE cm.id = gtp.new_method_id
+                              AND cm.lab_id = {$labId}
+                        )
+                    )
+                    OR
+                    (
+                        (gtp.is_custom IS NULL OR gtp.is_custom = 0)
+                        AND EXISTS (
+                            SELECT 1
+                            FROM ulab_methods_lab ml
+                            WHERE ml.method_id = gtp.new_method_id
+                              AND ml.lab_id = {$labId}
+                        )
+                    )
+                )
+            ";
         }
 
         if (!empty($filter)) {
@@ -531,22 +578,27 @@ class Requirement extends Model
         $where .= "1 ";
 
         $data = $this->DB->Query(
-            "SELECT 
-                        mtr.cipher, mtr.material_number, mtr.probe_number,
-                        m.NAME as material_name, 
-                        gtp.*, 
-                        methods.id as method_id, methods.name as method_name, methods.clause, methods.in_field, methods.is_extended_field, methods.is_confirm, methods.is_actual, methods.in_field,
-                        gost.reg_doc, gost.year, 
-                        tu.reg_doc as tu_reg_doc, tu.year as tu_year, tu.clause as tu_clause, tu.measured_properties_name
-                    FROM ulab_material_to_request as mtr
-                    inner join MATERIALS as m ON m.ID = mtr.material_id
-                    inner join ulab_gost_to_probe as gtp ON gtp.material_to_request_id = mtr.id
-                    inner join ulab_methods as methods ON gtp.new_method_id = methods.id
-                    inner join ulab_gost as gost ON gost.id = methods.gost_id
-                    left join ulab_tech_condition as tu ON tu.id = gtp.tech_condition_id
-                    {$joinHeadLab}
-                    WHERE mtr.deal_id = {$dealId} and {$where}
-                    ORDER BY mtr.material_number asc, mtr.probe_number asc, gtp.gost_number asc {$limit}"
+            "SELECT mtr.cipher, mtr.material_number, mtr.probe_number,
+                    m.NAME as material_name, gtp.*,
+                    methods.id as method_id,
+                    methods.name as method_name,
+                    methods.clause,
+                    methods.in_field,
+                    methods.is_extended_field,
+                    methods.is_confirm,
+                    methods.is_actual,
+                    gost.reg_doc, gost.year,
+                    custom.gost as custom_gost, custom.method_name as custom_method_name, custom.lab_id,
+                    tu.reg_doc as tu_reg_doc, tu.year as tu_year, tu.clause as tu_clause, tu.measured_properties_name
+                FROM ulab_material_to_request as mtr
+                inner join MATERIALS as m ON m.ID = mtr.material_id
+                inner join ulab_gost_to_probe as gtp ON gtp.material_to_request_id = mtr.id
+                left join ulab_methods as methods ON gtp.new_method_id = methods.id AND (gtp.is_custom IS NULL OR gtp.is_custom = 0)
+                left join ulab_gost as gost ON gost.id = methods.gost_id
+                left join ulab_custom_methods as custom ON gtp.new_method_id = custom.id AND gtp.is_custom = 1
+                left join ulab_tech_condition as tu ON tu.id = gtp.tech_condition_id
+                WHERE mtr.deal_id = {$dealId} and {$where} {$methodLabCondition}
+                ORDER BY mtr.material_number asc, mtr.probe_number asc, gtp.gost_number asc {$limit}"
         );
 
 
@@ -583,13 +635,21 @@ class Requirement extends Model
                 $row['cipher'] = "Не присвоен шифр #{$number}";
             }
 
-            $row['material_probe'] = "{$row['material_name']} | {$row['cipher']}";
+            if ($row['is_custom'] == 1) {
 
-            $strMpName = StringHelper::removeSpace($row['method_name']);
-            $clause = StringHelper::removeSpace($row['clause']);
-            $strYear = !empty($row['year']) ? "-{$row['year']}" : '';
-            $strClause = !empty($clause) ? " {$clause}" : '';
-            $row['method_view_name'] = "{$row['reg_doc']}{$strYear}{$strClause} | {$strMpName}";
+                $row['method_view_name'] = "{$row['custom_gost']} | {$row['custom_method_name']}";
+
+            } else {
+
+                $strMpName = StringHelper::removeSpace($row['method_name']);
+                $clause = StringHelper::removeSpace($row['clause']);
+                $strYear = !empty($row['year']) ? "-{$row['year']}" : '';
+                $strClause = !empty($clause) ? " {$clause}" : '';
+
+                $row['method_view_name'] = "{$row['reg_doc']}{$strYear}{$strClause} | {$strMpName}";
+            }
+
+            $row['material_probe'] = "{$row['material_name']} | {$row['cipher']}";
 
             if (!empty($row['tu_reg_doc'])) {
                 $strMpName = StringHelper::removeSpace($row['measured_properties_name']);
@@ -2925,6 +2985,35 @@ class Requirement extends Model
      */
     public function addMethodsToProbe($probeIdList, $data)
     {
+
+        if (isset($data['additional'])) {
+            foreach ($data['additional'] as $additional) {
+                $insertDataSql = [
+                    'gost' => "'{$additional['gost']}'",
+                    'method_name' => "'{$additional['indicator']}'",
+                    'unit_id' => $additional['unit_id'],
+                    'lab_id' => $additional['laboratory_id']
+                ];
+
+                $customMethodId = $this->DB->Insert('ulab_custom_methods', $insertDataSql);
+
+                $data[] = [
+                    'method_id' => $customMethodId,
+                    'new_method_id' => $customMethodId,
+                    'name_nd' => $additional['gost'],
+                    'unit_id' => $additional['unit_id'],
+                    'permissible_value' => $additional['permissible_value'] ?? '',
+                    'saving_rates' => $additional['saving_rates'] ?? '',
+                    'price' => $additional['price'] ?? 0,
+                    'assigned_id' => $additional['assigned_id'] ?? 0,
+                    'nd_string_input' => $additional['nd_string_input'],
+                    'is_custom' => true
+                ];
+            }
+
+            unset($data['additional']);
+        }
+
         $probeModel = new Probe();
         foreach ($probeIdList as $probeId) {
             $sql = $this->DB->Query("select max(gost_number) as gost_number from ulab_gost_to_probe where material_to_request_id = {$probeId}")->Fetch();
@@ -2946,7 +3035,9 @@ class Requirement extends Model
                     'tech_condition_string' => "'{$item['nd_string_input']}'",
                     'changed_unit_id' => $item['unit_id'],
                     'permissible_value' => "'{$item['permissible_value']}'",
-                    'saving_rates' => "'{$item['saving_rates']}'"
+                    'saving_rates' => "'{$item['saving_rates']}'",
+                    'is_custom' => $item['is_custom']
+
                 ];
 
                 $this->DB->Insert('ulab_gost_to_probe', $sqlData);
